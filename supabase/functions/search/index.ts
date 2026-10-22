@@ -1,4 +1,5 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
+import { buildContext, ExtractError, extractFileText } from "./extract.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -126,66 +127,13 @@ async function searchYouTube(query: string) {
   }
 }
 
-// ─── FILE TEXT EXTRACTION ────────────────────────────────────────
-function extractPdfText(bytes: Uint8Array): string {
-  try {
-    const text = new TextDecoder("latin1").decode(bytes);
-    const lines: string[] = [];
-    const btEtRegex = /BT([\s\S]*?)ET/g;
-    let match;
-    while ((match = btEtRegex.exec(text)) !== null) {
-      const block = match[1];
-      const strRegex = /\(((?:[^()\\]|\\.)*)\)\s*(?:Tj|TJ|'|")/g;
-      let strMatch;
-      while ((strMatch = strRegex.exec(block)) !== null) {
-        const s = strMatch[1]
-          .replace(/\\n/g, "\n").replace(/\\r/g, "").replace(/\\t/g, " ")
-          .replace(/\\\(/g, "(").replace(/\\\)/g, ")").replace(/\\\\/g, "\\")
-          .replace(/[^\x20-\x7E\n]/g, " ").trim();
-        if (s.length > 1) lines.push(s);
-      }
-    }
-    const extracted = lines.join(" ").replace(/\s+/g, " ").trim();
-    if (extracted.length < 100) {
-      return text.replace(/[^\x20-\x7E\n]/g, " ").replace(/\s+/g, " ").trim().slice(0, 14000);
-    }
-    return extracted.slice(0, 14000);
-  } catch { return ""; }
-}
-
-function extractDocxText(bytes: Uint8Array): string {
-  try {
-    const text = new TextDecoder("latin1").decode(bytes);
-    const wtRegex = /<w:t[^>]*>([^<]*)<\/w:t>/g;
-    const lines: string[] = [];
-    let match;
-    while ((match = wtRegex.exec(text)) !== null) {
-      if (match[1]) lines.push(match[1]);
-    }
-    return lines.join(" ").replace(/\s+/g, " ").trim().slice(0, 14000);
-  } catch { return ""; }
-}
-
-function extractPlainText(bytes: Uint8Array): string {
-  try {
-    return new TextDecoder("utf-8").decode(bytes).slice(0, 14000);
-  } catch {
-    return new TextDecoder("latin1").decode(bytes).replace(/[^\x20-\x7E\n]/g, " ").slice(0, 14000);
-  }
-}
-
-async function extractFileText(file: File): Promise<{ text: string; type: string }> {
-  const fileName = file.name.toLowerCase();
-  const fileType = file.type || "";
-  const bytes = new Uint8Array(await file.arrayBuffer());
-  if (fileType === "application/pdf" || fileName.endsWith(".pdf")) {
-    return { text: extractPdfText(bytes), type: "pdf" };
-  }
-  if (fileName.endsWith(".docx") || fileType.includes("wordprocessingml")) {
-    return { text: extractDocxText(bytes), type: "docx" };
-  }
-  return { text: extractPlainText(bytes), type: "text" };
-}
+// ─── CONTEXT SIZE BUDGETS (characters sent to the model) ─────────
+// File extraction lives in ./extract.ts. These cap how much of the extracted
+// text goes into each prompt; buildContext() picks excerpts that cover the
+// whole document (or the parts relevant to the question) when it's too long.
+const DOC_CONTEXT_CHARS = 10000;
+const FLASHCARD_CONTEXT_CHARS = 6000;
+const SEARCH_CONTEXT_CHARS = 3000;
 
 // ─── QUIZ JSON SCHEMA ────────────────────────────────────────────
 const QUIZ_SCHEMA = `
@@ -222,6 +170,7 @@ Deno.serve(async (req: Request) => {
     let query = "";
     let fileText = "";
     let fileName = "";
+    let pageCount: number | null = null;
     let mode = "search";
     let history: { role: string; content: string }[] = [];
 
@@ -238,10 +187,15 @@ Deno.serve(async (req: Request) => {
       const file = formData.get("file") as File | null;
       if (file) {
         fileName = file.name;
-        const { text } = await extractFileText(file);
-        fileText = text;
-        if (!fileText || fileText.length < 30) {
-          return json({ error: "Could not extract text from this file." }, 400);
+        try {
+          const extracted = await extractFileText(file);
+          fileText = extracted.text;
+          pageCount = extracted.pages ?? null;
+        } catch (e) {
+          if (e instanceof ExtractError) {
+            return json({ error: e.message, code: e.code }, 400);
+          }
+          throw e;
         }
       }
     } else {
@@ -295,7 +249,7 @@ Return this exact JSON structure:
     if (mode === "flashcard") {
       const systemPrompt = `You are a flashcard generator. Return ONLY a valid JSON array. No markdown. Format: [{"front": "question", "back": "answer"}]`;
       const answer = await callAI(
-        query + (fileText ? `\n\nContext:\n${fileText.slice(0, 4000)}` : ""),
+        query + (fileText ? `\n\nContext:\n${buildContext(fileText, query, FLASHCARD_CONTEXT_CHARS).text}` : ""),
         systemPrompt,
         false,
         TEXT_MODEL,
@@ -308,7 +262,13 @@ Return this exact JSON structure:
     if (mode === "pdf" || (fileText && !query.trim())) {
       const systemPrompt = `You are an expert study assistant. Generate study materials from documents. ${QUIZ_SCHEMA}`;
       const userNote = query.trim() ? `\nUser question: "${query.trim()}" — address this in the explanation.` : "";
-      const aiPrompt = `Document: "${fileName}"\n\nContent:\n${fileText.slice(0, 8000)}\n${userNote}\n\nGenerate the JSON response now.`;
+      const ctx = buildContext(fileText, query, DOC_CONTEXT_CHARS);
+      const coverageNote = ctx.mode === "full"
+        ? ""
+        : ctx.mode === "query"
+        ? `\n(This is a long document${pageCount ? ` of ${pageCount} pages` : ""}. Below are the sections most relevant to the user's question; "[…]" marks skipped text.)\n`
+        : `\n(This is a long document${pageCount ? ` of ${pageCount} pages` : ""}. Below are excerpts sampled from across the WHOLE document; "[…]" marks skipped text. Cover the document's main themes broadly, not just the opening.)\n`;
+      const aiPrompt = `Document: "${fileName}"${coverageNote}\nContent:\n${ctx.text}\n${userNote}\n\nGenerate the JSON response now.`;
 
       const raw = await callAI(aiPrompt, systemPrompt, true);
       let parsed;
@@ -316,9 +276,19 @@ Return this exact JSON structure:
         console.error("Document parse error:", e, raw.slice(0, 300));
         return json({ error: "Failed to generate study materials. Please try again." }, 500);
       }
-      const keywords = await callAI(`3-5 YouTube search keywords only for: ${fileText.slice(0, 300)}`, undefined, false, LIGHT_MODEL, 200);
+      const keywords = await callAI(`3-5 YouTube search keywords only for: ${ctx.text.slice(0, 300)}`, undefined, false, LIGHT_MODEL, 200);
       const videos = await searchYouTube(keywords.trim() || fileName || "study guide");
-      return json({ ...parsed, videos, mode: "pdf", fileName, extractedLength: fileText.length, userQuery: query.trim() || null });
+      return json({
+        ...parsed,
+        videos,
+        mode: "pdf",
+        fileName,
+        extractedLength: ctx.totalChars,
+        usedLength: ctx.usedChars,
+        pages: pageCount,
+        coverage: ctx.mode, // "full" | "spread" | "query"
+        userQuery: query.trim() || null,
+      });
     }
 
     // ── SEARCH MODE (grounded with real Groq web search) ────────
@@ -345,7 +315,7 @@ Return this exact JSON structure:
           .join("\n")}`
       : "";
 
-    const aiPrompt = `Topic/question: "${query}"${fileText ? `\nContext: ${fileText.slice(0, 3000)}` : ""}${historyBlock}${groundingBlock}\n\nGenerate the JSON study response, addressing the topic/question above in light of the conversation so far. Set "overview" to empty string.`;
+    const aiPrompt = `Topic/question: "${query}"${fileText ? `\nContext: ${buildContext(fileText, query, SEARCH_CONTEXT_CHARS).text}` : ""}${historyBlock}${groundingBlock}\n\nGenerate the JSON study response, addressing the topic/question above in light of the conversation so far. Set "overview" to empty string.`;
 
     const raw = await callAI(aiPrompt, systemPrompt, true);
     let parsed;

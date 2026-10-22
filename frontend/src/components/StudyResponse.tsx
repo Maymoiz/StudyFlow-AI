@@ -17,6 +17,9 @@ export interface StudyData {
   videos?: Video[];
   fileName?: string;
   extractedLength?: number;
+  usedLength?: number;
+  pages?: number | null;
+  coverage?: "full" | "spread" | "query";
   userQuery?: string | null;
 }
 
@@ -37,7 +40,19 @@ export default function StudyResponse({ data, onCopy, onSaveNote, copied, saving
       {data.fileName && (
         <div className="study-source-banner">
           📄 Generated from <strong>{data.fileName}</strong>
-          {data.extractedLength ? <span className="study-chars">{data.extractedLength.toLocaleString()} characters extracted</span> : null}
+          {data.extractedLength ? (
+            <span className="study-chars">
+              {data.pages ? `${data.pages} pages · ` : ""}{data.extractedLength.toLocaleString()} characters extracted
+            </span>
+          ) : null}
+        </div>
+      )}
+
+      {data.fileName && data.coverage && data.coverage !== "full" && (
+        <div className="study-coverage-note">
+          {data.coverage === "query"
+            ? "ℹ️ This is a long document, so I focused on the sections most relevant to your question."
+            : "ℹ️ This is a long document, so I sampled excerpts from across the whole file. Ask a specific question to go deeper on one topic."}
         </div>
       )}
 

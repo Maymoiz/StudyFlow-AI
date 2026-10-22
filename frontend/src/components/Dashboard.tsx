@@ -9,7 +9,7 @@ import { authorizedFetch } from "../lib/authorizedFetch";
 import { collection, addDoc, serverTimestamp } from "firebase/firestore";
 import { db } from "../firebase";
 
-const ACCEPTED_FILE_TYPES = ".pdf,.txt,.doc,.docx,.md,.csv,.json,.rtf";
+const ACCEPTED_FILE_TYPES = ".pdf,.txt,.docx,.md,.csv,.json,.rtf";
 
 export default function Dashboard() {
   const { user } = useAuth();
