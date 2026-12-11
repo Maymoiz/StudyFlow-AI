@@ -1,4 +1,4 @@
-import { Routes, Route } from "react-router-dom";
+import { Routes, Route, useLocation } from "react-router-dom";
 import Navbar from "./components/layout/Navbar";
 import Dashboard from "./components/Dashboard";
 import Subjects from "./pages/Subjects";
@@ -16,8 +16,10 @@ import PomodoroWidget from "./components/PomodoroWidget";
 import ChatWidget from "./components/ChatWidget";
 import { PomodoroProvider } from "./hooks/usePomodoro";
 import { ChatWidgetProvider } from "./context/ChatWidgetContext";
+import ErrorBoundary from "./components/ErrorBoundary";
 
 function App() {
+    const location = useLocation();
   return (
     <PomodoroProvider>
       <ChatWidgetProvider>
@@ -25,6 +27,7 @@ function App() {
         <XPPopup />
         <PomodoroWidget />
         <ChatWidget />
+        <ErrorBoundary key={location.pathname}>
         <Routes>
           <Route path="/" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
           <Route path="/subjects" element={<ProtectedRoute><Subjects /></ProtectedRoute>} />
@@ -37,6 +40,7 @@ function App() {
           <Route path="/login" element={<Login />} />
           <Route path="/signup" element={<Signup />} />
         </Routes>
+         </ErrorBoundary>
       </ChatWidgetProvider>
     </PomodoroProvider>
   );

@@ -12,6 +12,7 @@ import { db } from "../firebase";
 const ACCEPTED_FILE_TYPES = ".pdf,.txt,.docx,.md,.csv,.json,.rtf";
 
 export default function Dashboard() {
+  throw new Error("test crash");
   const { user } = useAuth();
   const { awardXP } = useGamification();
 
