@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { doc, getDoc, setDoc, updateDoc, collection, getDocs, query, orderBy, limit } from "firebase/firestore";
 import { db } from "../firebase";
 import { useAuth } from "./AuthContext";
+import { localDate } from "../lib/dates";
 
 export interface Achievement {
   id: string;
@@ -151,8 +152,8 @@ export function GamificationProvider({ children }: { children: ReactNode }) {
     if (!snap.exists()) return;
     const data = snap.data();
 
-    const today = new Date().toISOString().slice(0, 10);
-    const yesterday = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
+    const today = localDate();
+const yesterday = localDate(new Date(Date.now() - 86400000));
     let newStreak = data.streak || 0;
     let streakBonus = 0;
 
