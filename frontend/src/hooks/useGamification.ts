@@ -129,6 +129,7 @@ export function useGamification() {
 
   const awardXP = useCallback(async (action: keyof typeof XP_REWARDS) => {
     if (!user) return;
+    
     const xpAmount = XP_REWARDS[action];
     const ref = doc(db, "gamification", user.uid);
     const snap = await getDoc(ref);

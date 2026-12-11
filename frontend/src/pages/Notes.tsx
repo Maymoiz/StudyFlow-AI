@@ -96,7 +96,7 @@ export default function Notes() {
           userId: user.uid, title: title.trim(), content: content.trim(),
           subject, tags, pinned, createdAt: serverTimestamp(),
         });
-        await awardXP("note");
+        void awardXP("note").catch(console.error);
       }
       setShowForm(false);
       await fetchNotes();

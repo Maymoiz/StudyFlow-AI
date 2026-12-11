@@ -34,7 +34,7 @@ export default function Dashboard() {
 
   const isFileMode = (f: File | null) => !!f;
 
-  const handleSubmit = async (e: React.FormEvent) => {
+    const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!query.trim() && !file) return;
 
@@ -60,15 +60,19 @@ export default function Dashboard() {
       const data = await res.json();
       if (data.error) { setError(`⚠️ ${data.error}`); return; }
       setResponse(data);
-      await awardXP(isFileMode(file) ? "pdf" : "search");
+      void awardXP(isFileMode(file) ? "pdf" : "search").catch(console.error);
 
       if (user) {
-        const key = `studyflow_searches_${user.uid}`;
-        const existing = JSON.parse(localStorage.getItem(key) || "[]");
-        existing.unshift({ query: query.trim() || file?.name || "Document upload", subject: "General", timestamp: new Date().toISOString() });
-        localStorage.setItem(key, JSON.stringify(existing.slice(0, 50)));
+        try {
+          const key = `studyflow_searches_${user.uid}`;
+          const existing = JSON.parse(localStorage.getItem(key) || "[]");
+          existing.unshift({ query: query.trim() || file?.name || "Document upload", subject: "General", timestamp: new Date().toISOString() });
+          localStorage.setItem(key, JSON.stringify(existing.slice(0, 50)));
+        } catch (e) {
+          console.error("Search log error:", e);
+        }
       }
-    } catch (err) {
+    } catch {
       setError("⚠️ Could not reach the AI — please try again in a moment.");
     } finally {
       clearInterval(msgInterval);
@@ -129,7 +133,7 @@ export default function Dashboard() {
         pinned: false,
         createdAt: serverTimestamp(),
       });
-      await awardXP("note");
+      void awardXP("note").catch(console.error);
       alert("Saved to Notes!");
     } catch (e) {
       console.error("Save note error:", e);

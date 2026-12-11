@@ -168,7 +168,7 @@ Make the questions clear and the answers concise (1-3 sentences max). Cover diff
         })
       );
       await Promise.all(batch);
-      await awardXP("search");
+      void awardXP("search").catch(console.error);
       await fetchCards();
       setView("decks");
       setGenTopic(""); setGenDeck(""); setGenFile(null);
