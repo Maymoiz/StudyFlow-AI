@@ -6,7 +6,7 @@ import { db } from "../firebase";
 import { API } from "../config";
 import "../styles/flashcards.css";
 import { authorizedFetch } from "../lib/authorizedFetch";
-
+import { localDate } from "../lib/dates";
 
 interface Flashcard {
   id: string;
@@ -47,7 +47,7 @@ function calculateNextReview(card: Flashcard, quality: 0 | 1 | 2 | 3) {
     repetitions += 1;
   }
 
-  const nextReview = new Date(Date.now() + interval * 86400000).toISOString().slice(0, 10);
+  const nextReview = localDate(new Date(Date.now() + interval * 86400000));
   return { interval, easeFactor, repetitions, nextReview };
 }
 
@@ -87,7 +87,7 @@ export default function Flashcards() {
       setCards(data);
 
       // Build decks
-      const today = new Date().toISOString().slice(0, 10);
+      const today = localDate();
       const deckMap: Record<string, Deck> = {};
       data.forEach(card => {
         if (!deckMap[card.deck]) {
@@ -152,7 +152,7 @@ Make the questions clear and the answers concise (1-3 sentences max). Cover diff
       }
 
       // Save to Firestore
-      const today = new Date().toISOString().slice(0, 10);
+      const today = localDate();
       const batch = parsed.map(card =>
         addDoc(collection(db, "flashcards"), {
           userId: user.uid,
@@ -180,7 +180,7 @@ Make the questions clear and the answers concise (1-3 sentences max). Cover diff
   };
 
   const startStudy = (deckName: string) => {
-    const today = new Date().toISOString().slice(0, 10);
+    const today = localDate();
     const dueCards = cards.filter(c =>
       c.deck === deckName && (!c.nextReview || c.nextReview <= today)
     );
