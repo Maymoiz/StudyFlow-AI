@@ -111,6 +111,7 @@ export default function ChatWidget() {
   const handleSend = () => {
     const trimmed = input.trim();
     if (!trimmed && !file) return;
+     if (loading) return;
     setInput("");
     const toSend = file;
     setFile(null);
