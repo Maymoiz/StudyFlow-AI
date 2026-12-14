@@ -2,6 +2,7 @@ import { useState } from "react";
 import InteractiveQuiz from "./InteractiveQuiz";
 import type { QuizQuestion } from "./InteractiveQuiz";
 import "../styles/studyresponse.css";
+import MarkdownRenderer from "./MarkdownRenderer";
 
 interface Video {
   id: { videoId: string };
@@ -85,22 +86,18 @@ export default function StudyResponse({ data, onCopy, onSaveNote, copied, saving
 
           <section className="study-section">
             <h2 className="study-h2">📖 Explanation</h2>
-            {data.explanation.split("\n\n").filter(Boolean).map((para, i) => (
-              <p key={i} className="study-p">{para}</p>
-            ))}
+                        <MarkdownRenderer content={data.explanation || ""} />
           </section>
 
           <section className="study-section">
             <h2 className="study-h2">📝 Summary</h2>
-            <p className="study-p">{data.summary}</p>
+            <MarkdownRenderer content={data.summary || ""} />
           </section>
 
           {data.keyNotes?.length > 0 && (
             <section className="study-section">
               <h2 className="study-h2">🔑 Key Notes</h2>
-              <ul className="study-ul">
-                {data.keyNotes.map((note, i) => <li key={i}>{note}</li>)}
-              </ul>
+              <MarkdownRenderer content={data.keyNotes.map(n => `- ${n}`).join("\n")} />
             </section>
           )}
         </div>

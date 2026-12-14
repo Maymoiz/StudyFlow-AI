@@ -126,3 +126,30 @@
 
 .md-body strong { color: #e8e8e8; }
 .md-body em { color: #bbb; font-style: italic; }
+/* Inline code (new renderer has no class on it) */
+.md-body :not(pre) > code {
+  background: #2a2a2a;
+  color: #b372f3;
+  padding: 2px 7px;
+  border-radius: 4px;
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 13px;
+}
+
+/* Tables */
+.md-body table {
+  border-collapse: collapse;
+  margin: 12px 0;
+  display: block;
+  overflow-x: auto;
+  max-width: 100%;
+}
+.md-body th, .md-body td {
+  border: 1px solid #2a2a2a;
+  padding: 6px 12px;
+  text-align: left;
+}
+.md-body th { background: rgba(255,255,255,0.04); color: #e8e8e8; }
+
+/* Math */
+.md-body .katex-display { overflow-x: auto; overflow-y: hidden; padding: 4px 0; }
