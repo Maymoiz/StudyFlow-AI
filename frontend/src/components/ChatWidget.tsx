@@ -81,13 +81,15 @@ export default function ChatWidget() {
       }
 
       setMessages(prev => [...prev, { role: "assistant", content, timestamp: new Date().toISOString() }]);
-      logSearch(trimmed);
+                  try { logSearch(trimmed); } catch { /* search history is optional */ }
+      return !!data.explanation;
     } catch {
       setMessages(prev => [...prev, {
         role: "assistant",
         content: "⚠️ Connection error — please try again.",
         timestamp: new Date().toISOString(),
       }]);
+      return false;
     } finally {
       setLoading(false);
     }
@@ -108,14 +110,18 @@ export default function ChatWidget() {
   if (location.pathname === "/login" || location.pathname === "/signup") return null;
   if (!user) return null;
 
-  const handleSend = () => {
+    const handleSend = async () => {
     const trimmed = input.trim();
     if (!trimmed && !file) return;
-     if (loading) return;
-    setInput("");
+    if (loading) return;
     const toSend = file;
+    setInput("");
     setFile(null);
-    sendMessage(trimmed, toSend);
+    const ok = await sendMessage(trimmed, toSend);
+    if (!ok) {
+      setInput(prev => prev || trimmed);
+      setFile(prev => prev || toSend);
+    }
   };
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
