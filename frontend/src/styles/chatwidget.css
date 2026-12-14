@@ -22,7 +22,7 @@
 .chatw-launcher--open { background: #1a1a1a; border: 1px solid #333; }
 
 @media (max-width: 480px) {
-  .chatw-launcher { bottom: 16px; right: 16px; width: 50px; height: 50px; }
+  .chatw-launcher { bottom: calc(16px + env(safe-area-inset-bottom)); right: 16px; width: 50px; height: 50px; }
 }
 
 /* ─── PANEL ──────────────────────────────────────────────────── */
@@ -34,6 +34,7 @@
   max-width: calc(100vw - 32px);
   height: 560px;
   max-height: calc(100vh - 140px);
+  max-height: calc(100dvh - 140px);
   background: #0d0d12;
   border: 1px solid #2a2a35;
   border-radius: 16px;
@@ -52,6 +53,7 @@
     left: 16px;
     width: auto;
     height: calc(100vh - 120px);
+    height: calc(100dvh - 120px);
   }
 }
 
@@ -191,7 +193,7 @@
 /* INPUT BAR */
 .chatw-input-bar {
   flex-shrink: 0;
-  padding: 10px 12px 14px;
+  padding: 10px 12px calc(14px + env(safe-area-inset-bottom));
   border-top: 1px solid #1e1e1e;
 }
 .chatw-file-chip {
@@ -227,7 +229,7 @@
   background: transparent;
   border: none;
   color: white;
-  font-size: 13px;
+  font-size: 16px;
   outline: none;
   resize: none;
   font-family: inherit;
@@ -241,8 +243,8 @@
   background: linear-gradient(90deg, #6a5af9, #b372f3);
   border: none;
   color: white;
-  width: 32px;
-  height: 32px;
+  width: 44px;
+  height: 44px;
   border-radius: 8px;
   cursor: pointer;
   font-size: 15px;
