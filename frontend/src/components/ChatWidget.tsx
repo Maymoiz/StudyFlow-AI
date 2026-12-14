@@ -30,10 +30,25 @@ export default function ChatWidget() {
   const [loading, setLoading] = useState(false);
   const [file, setFile] = useState<File | null>(null);
   const bottomRef = useRef<HTMLDivElement>(null);
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages, loading, isOpen]);
+    // Focus the input when the panel opens
+  useEffect(() => {
+    if (isOpen) textareaRef.current?.focus();
+  }, [isOpen]);
+
+  // Esc closes the panel
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") close();
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [isOpen, close]);
 
   const logSearch = (query: string) => {
     if (!user) return;
@@ -135,13 +150,15 @@ export default function ChatWidget() {
         className={`chatw-launcher ${isOpen ? "chatw-launcher--open" : ""}`}
         onClick={toggle}
         title="AI Tutor"
+        aria-label={isOpen ? "Close AI Tutor" : "Open AI Tutor"}
+        aria-expanded={isOpen}
       >
         {isOpen ? "✕" : "🎓"}
       </button>
 
       {/* Chat panel */}
       {isOpen && (
-        <div className="chatw-panel">
+        <div className="chatw-panel" role="dialog" aria-label="AI Tutor">
           <div className="chatw-header">
             <div className="chatw-header-text">
               <strong>AI Tutor</strong>
@@ -149,9 +166,9 @@ export default function ChatWidget() {
             </div>
             <div className="chatw-header-actions">
               {messages.length > 0 && (
-                <button className="chatw-clear-btn" onClick={() => setMessages([])}>Clear</button>
+                <button className="chatw-clear-btn" onClick={() => setMessages([])} aria-label="Clear conversation">Clear</button>
               )}
-              <button className="chatw-close-btn" onClick={close}>✕</button>
+              <button className="chatw-close-btn" onClick={close} aria-label="Close AI Tutor">✕</button>
             </div>
           </div>
 
@@ -201,15 +218,17 @@ export default function ChatWidget() {
             {file && (
               <div className="chatw-file-chip">
                 📄 {file.name}
-                <button onClick={() => setFile(null)}>✕</button>
+                <button onClick={() => setFile(null)} aria-label="Remove attached file">✕</button>
               </div>
             )}
             <div className="chatw-input-row">
-              <label className="chatw-attach-btn" title="Attach a file">
+              <label className="chatw-attach-btn" title="Attach a file" aria-label="Attach a file">
                 📎
                 <input type="file" hidden onChange={e => e.target.files?.[0] && setFile(e.target.files[0])} />
               </label>
               <textarea
+                ref={textareaRef}
+                aria-label="Message"
                 className="chatw-textarea"
                 placeholder="Ask anything…"
                 value={input}
@@ -219,6 +238,7 @@ export default function ChatWidget() {
               />
               <button
                 className="chatw-send-btn"
+                aria-label="Send message"
                 onClick={handleSend}
                 disabled={loading || (!input.trim() && !file)}
               >
