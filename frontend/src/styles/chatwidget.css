@@ -256,3 +256,17 @@
 }
 .chatw-send-btn:disabled { opacity: 0.4; cursor: not-allowed; }
 .chatw-send-btn:not(:disabled):hover { opacity: 0.85; }
+
+.chatw-retry-btn {
+  align-self: flex-start;
+  min-height: 36px;
+  background: rgba(106, 90, 249, 0.15);
+  border: 1px solid rgba(106, 90, 249, 0.4);
+  color: #c4b8ff;
+  padding: 6px 14px;
+  border-radius: 10px;
+  cursor: pointer;
+  font-size: 13px;
+  font-family: inherit;
+}
+.chatw-retry-btn:hover { background: rgba(106, 90, 249, 0.25); }

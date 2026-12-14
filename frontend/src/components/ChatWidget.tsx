@@ -32,11 +32,13 @@ export default function ChatWidget() {
   const bottomRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const abortRef = useRef<AbortController | null>(null);
+  const [failedSend, setFailedSend] = useState<{ text: string; file: File | null } | null>(null);
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages, loading, isOpen]);
-    // Focus the input when the panel opens
+
+  // Focus the input when the panel opens
   useEffect(() => {
     if (isOpen) textareaRef.current?.focus();
   }, [isOpen]);
@@ -50,14 +52,16 @@ export default function ChatWidget() {
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
   }, [isOpen, close]);
-    // Auto-grow the textarea with its content (max height is set in CSS)
+
+  // Auto-grow the textarea with its content (max height is set in CSS)
   useEffect(() => {
     const el = textareaRef.current;
     if (!el) return;
     el.style.height = "auto";
     el.style.height = `${el.scrollHeight}px`;
   }, [input, isOpen]);
-    // Cancel any in-flight request if the widget unmounts
+
+  // Cancel any in-flight request if the widget unmounts
   useEffect(() => {
     return () => abortRef.current?.abort();
   }, []);
@@ -70,10 +74,11 @@ export default function ChatWidget() {
     localStorage.setItem(key, JSON.stringify(existing.slice(0, 50)));
   };
 
-    const sendMessage = async (text: string, attachedFile: File | null) => {
+  const sendMessage = async (text: string, attachedFile: File | null) => {
     const trimmed = text.trim();
     if (!trimmed && !attachedFile) return;
 
+    setFailedSend(null);
     const userMsg: Message = {
       role: "user",
       content: trimmed + (attachedFile ? ` [File: ${attachedFile.name}]` : ""),
@@ -120,6 +125,7 @@ export default function ChatWidget() {
 
       setMessages(prev => [...prev, { role: "assistant", content, timestamp: new Date().toISOString() }]);
       try { logSearch(trimmed); } catch { /* search history is optional */ }
+      if (!data.explanation) setFailedSend({ text: trimmed, file: attachedFile });
       return !!data.explanation;
     } catch {
       if (controller.signal.aborted) return true; // cancelled on purpose, no error message
@@ -128,6 +134,7 @@ export default function ChatWidget() {
         content: "⚠️ Connection error — please try again.",
         timestamp: new Date().toISOString(),
       }]);
+      setFailedSend({ text: trimmed, file: attachedFile });
       return false;
     } finally {
       // Only the latest request may switch the spinner off
@@ -153,7 +160,7 @@ export default function ChatWidget() {
   if (location.pathname === "/login" || location.pathname === "/signup") return null;
   if (!user) return null;
 
-    const handleSend = async () => {
+  const handleSend = async () => {
     const trimmed = input.trim();
     if (!trimmed && !file) return;
     if (loading) return;
@@ -165,6 +172,14 @@ export default function ChatWidget() {
       setInput(prev => prev || trimmed);
       setFile(prev => prev || toSend);
     }
+  };
+
+  const handleRetry = async () => {
+    if (!failedSend || loading) return;
+    const { text, file: retryFile } = failedSend;
+    // Drop the failed attempt (your message and the error reply) so it isn't duplicated
+    setMessages(prev => prev.slice(0, -2));
+    await sendMessage(text, retryFile);
   };
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
@@ -195,17 +210,18 @@ export default function ChatWidget() {
             <div className="chatw-header-actions">
               {messages.length > 0 && (
                 <button
-  className="chatw-clear-btn"
-  onClick={() => {
-    abortRef.current?.abort();
-    abortRef.current = null;
-    setLoading(false);
-    setMessages([]);
-  }}
-  aria-label="Clear conversation"
->
-  Clear
-</button>
+                  className="chatw-clear-btn"
+                  onClick={() => {
+                    abortRef.current?.abort();
+                    abortRef.current = null;
+                    setLoading(false);
+                    setFailedSend(null);
+                    setMessages([]);
+                  }}
+                  aria-label="Clear conversation"
+                >
+                  Clear
+                </button>
               )}
               <button className="chatw-close-btn" onClick={close} aria-label="Close AI Tutor">✕</button>
             </div>
@@ -240,6 +256,11 @@ export default function ChatWidget() {
                     </div>
                   </div>
                 ))}
+                {failedSend && !loading && (
+                  <button className="chatw-retry-btn" onClick={handleRetry}>
+                    ↻ Retry
+                  </button>
+                )}
                 {loading && (
                   <div className="chatw-msg chatw-msg--assistant">
                     <span className="chatw-msg-avatar">🤖</span>
