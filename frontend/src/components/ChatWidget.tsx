@@ -49,6 +49,13 @@ export default function ChatWidget() {
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
   }, [isOpen, close]);
+    // Auto-grow the textarea with its content (max height is set in CSS)
+  useEffect(() => {
+    const el = textareaRef.current;
+    if (!el) return;
+    el.style.height = "auto";
+    el.style.height = `${el.scrollHeight}px`;
+  }, [input, isOpen]);
 
   const logSearch = (query: string) => {
     if (!user) return;
