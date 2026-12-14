@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useAuth } from "../context/AuthContext";
 import { useGamification } from "../hooks/useGamification";
 import { collection, addDoc, getDocs, deleteDoc, doc, query, where, serverTimestamp, updateDoc } from "firebase/firestore";
@@ -52,6 +52,7 @@ function calculateNextReview(card: Flashcard, quality: 0 | 1 | 2 | 3) {
 }
 
 export default function Flashcards() {
+  const answeringRef = useRef(false);
   const { user } = useAuth();
   const { awardXP } = useGamification();
 
@@ -198,28 +199,39 @@ Make the questions clear and the answers concise (1-3 sentences max). Cover diff
     setView("study");
   };
 
-  const handleAnswer = async (quality: 0 | 1 | 2 | 3) => {
-    const card = studyCards[studyIndex];
-    const updates = calculateNextReview(card, quality);
-
+    const handleAnswer = async (quality: 0 | 1 | 2 | 3) => {
+    if (answeringRef.current) return;
+    answeringRef.current = true;
     try {
-      await updateDoc(doc(db, "flashcards", card.id), updates);
-    } catch (e) { console.error("Update card error:", e); }
+      const card = studyCards[studyIndex];
+      const updates = calculateNextReview(card, quality);
 
-    if (studyIndex + 1 >= studyCards.length) {
-      setStudyComplete(true);
-    } else {
-      setStudyIndex(i => i + 1);
-      setFlipped(false);
+      try {
+        await updateDoc(doc(db, "flashcards", card.id), updates);
+      } catch (e) { console.error("Update card error:", e); }
+
+      if (studyIndex + 1 >= studyCards.length) {
+        setStudyComplete(true);
+      } else {
+        setStudyIndex(i => i + 1);
+        setFlipped(false);
+      }
+    } finally {
+      answeringRef.current = false;
     }
   };
 
-  const deleteDeck = async (deckName: string) => {
-    const deckCards = cards.filter(c => c.deck === deckName);
-    await Promise.all(deckCards.map(c => deleteDoc(doc(db, "flashcards", c.id))));
-    await fetchCards();
+    const deleteDeck = async (deckName: string) => {
+    if (!window.confirm(`Delete the deck "${deckName}" and all its cards? This can't be undone.`)) return;
+    try {
+      const deckCards = cards.filter(c => c.deck === deckName);
+      await Promise.all(deckCards.map(c => deleteDoc(doc(db, "flashcards", c.id))));
+      await fetchCards();
+    } catch (e) {
+      console.error("Delete deck error:", e);
+      alert("Couldn't delete the deck. Please try again.");
+    }
   };
-
   const currentCard = studyCards[studyIndex];
   const totalDue = decks.reduce((sum, d) => sum + d.dueCount, 0);
 
