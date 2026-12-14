@@ -57,7 +57,8 @@ export default function Navbar() {
 
   // Close dropdown on route change
   useEffect(() => { setOpen(false); setMenuOpen(false); }, [location.pathname]);
-
+  // No navbar on the auth pages
+  if (location.pathname === "/login" || location.pathname === "/signup") return null;
   const handleSignOut = async () => {
     await signOut();
     navigate("/login");
