@@ -8,6 +8,7 @@ import "../styles/dashboard.css";
 import { authorizedFetch } from "../lib/authorizedFetch";
 import { collection, addDoc, serverTimestamp } from "firebase/firestore";
 import { db } from "../firebase";
+import { useToast } from "../context/ToastContext";
 
 const ACCEPTED_FILE_TYPES = ".pdf,.txt,.docx,.md,.csv,.json,.rtf";
 const MAX_FILE_BYTES = 10 * 1024 * 1024; // matches the server limit
@@ -15,6 +16,7 @@ const ALLOWED_EXTENSIONS = ["pdf", "txt", "docx", "md", "csv", "json", "rtf"];
 export default function Dashboard() {
   const { user } = useAuth();
   const { awardXP } = useGamification();
+    const toast = useToast();
 
   const [query, setQuery] = useState("");
   const [file, setFile] = useState<File | null>(null);
@@ -170,10 +172,10 @@ export default function Dashboard() {
         createdAt: serverTimestamp(),
       });
       void awardXP("note").catch(console.error);
-      alert("Saved to Notes!");
+      toast.success("Saved to Notes");
     } catch (e) {
       console.error("Save note error:", e);
-      alert("Couldn't save the note. Please try again.");
+      toast.error("Couldn't save the note. Please try again.");
     } finally {
       setSavingNote(false);
     }
