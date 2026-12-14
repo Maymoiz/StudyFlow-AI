@@ -7,6 +7,7 @@ import {
 import { db } from "../firebase";
 import { useGamification } from "../hooks/useGamification";
 import "../styles/notes.css";
+import { useToast } from "../context/ToastContext";
 
 interface Note {
   id: string;
@@ -31,6 +32,7 @@ type SortMode = "newest" | "oldest" | "az";
 export default function Notes() {
   const { user } = useAuth();
   const { awardXP } = useGamification();
+    const toast = useToast();
 
   const [notes, setNotes] = useState<Note[]>([]);
   const [loading, setLoading] = useState(true);
@@ -101,7 +103,8 @@ export default function Notes() {
       setShowForm(false);
       await fetchNotes();
     } catch (e) {
-      console.error("Save note error:", e);
+            console.error("Save note error:", e);
+      toast.error("Couldn't save the note. Please try again.");;
     } finally {
       setSaving(false);
     }
@@ -115,7 +118,7 @@ export default function Notes() {
       await fetchNotes();
     } catch (e) {
       console.error("Delete note error:", e);
-      alert("Couldn't delete the note. Please try again.");
+      toast.error("Couldn't delete the note. Please try again.");
     }
   };
 
@@ -126,7 +129,7 @@ export default function Notes() {
       await fetchNotes();
     } catch (err) {
       console.error("Pin note error:", err);
-      alert("Couldn't update the note. Please try again.");
+      toast.error("Couldn't update the note. Please try again.");
     }
   };
 

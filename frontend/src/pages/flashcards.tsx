@@ -7,6 +7,7 @@ import { API } from "../config";
 import "../styles/flashcards.css";
 import { authorizedFetch } from "../lib/authorizedFetch";
 import { localDate } from "../lib/dates";
+import { useToast } from "../context/ToastContext";
 
 interface Flashcard {
   id: string;
@@ -55,6 +56,7 @@ export default function Flashcards() {
   const answeringRef = useRef(false);
   const { user } = useAuth();
   const { awardXP } = useGamification();
+    const toast = useToast();
 
   const [cards, setCards] = useState<Flashcard[]>([]);
   const [decks, setDecks] = useState<Deck[]>([]);
@@ -229,7 +231,7 @@ Make the questions clear and the answers concise (1-3 sentences max). Cover diff
       await fetchCards();
     } catch (e) {
       console.error("Delete deck error:", e);
-      alert("Couldn't delete the deck. Please try again.");
+      toast.error("Couldn't delete the deck. Please try again.");
     }
   };
   const currentCard = studyCards[studyIndex];
