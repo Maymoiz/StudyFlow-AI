@@ -92,13 +92,32 @@ export default function Dashboard() {
     if (f) handleFile(f);
   };
 
-  const startVoice = () => {
-    const recognition = new (window as any).webkitSpeechRecognition();
+    const startVoice = () => {
+    if (listening) return;
+
+    const SpeechRecognitionCtor =
+      (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
+
+    if (!SpeechRecognitionCtor) {
+      setError("⚠️ Voice input isn't supported in this browser. Try Chrome or Edge.");
+      return;
+    }
+
+    setError("");
+    const recognition = new SpeechRecognitionCtor();
     recognition.lang = "en-US";
-    recognition.start();
-    setListening(true);
-    recognition.onresult = (event: any) => { setQuery(event.results[0][0].transcript); setListening(false); };
+    recognition.onresult = (event: any) => {
+      setQuery(event.results[0][0].transcript);
+    };
     recognition.onerror = () => setListening(false);
+    recognition.onend = () => setListening(false);
+
+    try {
+      recognition.start();
+      setListening(true);
+    } catch {
+      setListening(false);
+    }
   };
 
   const handleCopy = () => {
