@@ -31,6 +31,7 @@ export default function ChatWidget() {
   const [file, setFile] = useState<File | null>(null);
   const bottomRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const abortRef = useRef<AbortController | null>(null);
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -56,6 +57,10 @@ export default function ChatWidget() {
     el.style.height = "auto";
     el.style.height = `${el.scrollHeight}px`;
   }, [input, isOpen]);
+    // Cancel any in-flight request if the widget unmounts
+  useEffect(() => {
+    return () => abortRef.current?.abort();
+  }, []);
 
   const logSearch = (query: string) => {
     if (!user) return;
@@ -65,7 +70,7 @@ export default function ChatWidget() {
     localStorage.setItem(key, JSON.stringify(existing.slice(0, 50)));
   };
 
-  const sendMessage = async (text: string, attachedFile: File | null) => {
+    const sendMessage = async (text: string, attachedFile: File | null) => {
     const trimmed = text.trim();
     if (!trimmed && !attachedFile) return;
 
@@ -77,6 +82,9 @@ export default function ChatWidget() {
     setMessages(prev => [...prev, userMsg]);
     setLoading(true);
 
+    const controller = new AbortController();
+    abortRef.current = controller;
+
     try {
       const formData = new FormData();
       formData.append("query", trimmed);
@@ -87,8 +95,16 @@ export default function ChatWidget() {
       const recentHistory = messages.slice(-6).map(m => ({ role: m.role, content: m.content }));
       formData.append("history", JSON.stringify(recentHistory));
 
-      const res = await authorizedFetch(API.search, { method: "POST", body: formData });
+      const res = await authorizedFetch(API.search, {
+        method: "POST",
+        body: formData,
+        signal: controller.signal,
+      });
       const data = await res.json();
+
+      // Cleared or cancelled while waiting: drop the reply.
+      // Returning true means "nothing to restore" to handleSend.
+      if (controller.signal.aborted) return true;
 
       let content = "Sorry, I couldn't generate a response.";
       if (data.explanation) {
@@ -103,9 +119,10 @@ export default function ChatWidget() {
       }
 
       setMessages(prev => [...prev, { role: "assistant", content, timestamp: new Date().toISOString() }]);
-                  try { logSearch(trimmed); } catch { /* search history is optional */ }
+      try { logSearch(trimmed); } catch { /* search history is optional */ }
       return !!data.explanation;
     } catch {
+      if (controller.signal.aborted) return true; // cancelled on purpose, no error message
       setMessages(prev => [...prev, {
         role: "assistant",
         content: "⚠️ Connection error — please try again.",
@@ -113,7 +130,11 @@ export default function ChatWidget() {
       }]);
       return false;
     } finally {
-      setLoading(false);
+      // Only the latest request may switch the spinner off
+      if (abortRef.current === controller) {
+        abortRef.current = null;
+        setLoading(false);
+      }
     }
   };
 
@@ -173,7 +194,18 @@ export default function ChatWidget() {
             </div>
             <div className="chatw-header-actions">
               {messages.length > 0 && (
-                <button className="chatw-clear-btn" onClick={() => setMessages([])} aria-label="Clear conversation">Clear</button>
+                <button
+  className="chatw-clear-btn"
+  onClick={() => {
+    abortRef.current?.abort();
+    abortRef.current = null;
+    setLoading(false);
+    setMessages([]);
+  }}
+  aria-label="Clear conversation"
+>
+  Clear
+</button>
               )}
               <button className="chatw-close-btn" onClick={close} aria-label="Close AI Tutor">✕</button>
             </div>
