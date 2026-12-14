@@ -37,6 +37,7 @@ function Avatar({ user }: { user: any }) {
 
 export default function Navbar() {
   const [open, setOpen] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
   const { user, signOut } = useAuth();
   const { open: openChat } = useChatWidget();
   const navigate = useNavigate();
@@ -55,7 +56,7 @@ export default function Navbar() {
   }, []);
 
   // Close dropdown on route change
-  useEffect(() => { setOpen(false); }, [location.pathname]);
+  useEffect(() => { setOpen(false); setMenuOpen(false); }, [location.pathname]);
 
   const handleSignOut = async () => {
     await signOut();
@@ -80,16 +81,27 @@ export default function Navbar() {
       </div>
 
       <div className="sf-right">
-        {navLinks.map(({ to, label }) => (
-          <Link
-            key={to}
-            to={to}
-            className={`sf-link ${location.pathname === to ? "active" : ""}`}
-          >
-            {label}
-          </Link>
-        ))}
-        <button className="sf-link" onClick={openChat}>AI Tutor</button>
+        <div className={`sf-links ${menuOpen ? "open" : ""}`}>
+          {navLinks.map(({ to, label }) => (
+            <Link
+              key={to}
+              to={to}
+              className={`sf-link ${location.pathname === to ? "active" : ""}`}
+            >
+              {label}
+            </Link>
+          ))}
+          <button className="sf-link" onClick={() => { openChat(); setMenuOpen(false); }}>AI Tutor</button>
+        </div>
+
+        <button
+          className="sf-menu-btn"
+          aria-label={menuOpen ? "Close menu" : "Open menu"}
+          aria-expanded={menuOpen}
+          onClick={() => setMenuOpen(m => !m)}
+        >
+          {menuOpen ? "✕" : "☰"}
+        </button>
 
         <div className="sf-avatar-wrapper" ref={dropdownRef}>
           <button className="sf-avatar-btn" onClick={() => setOpen(o => !o)}>
