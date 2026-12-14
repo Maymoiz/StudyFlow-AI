@@ -10,7 +10,8 @@ import { collection, addDoc, serverTimestamp } from "firebase/firestore";
 import { db } from "../firebase";
 
 const ACCEPTED_FILE_TYPES = ".pdf,.txt,.docx,.md,.csv,.json,.rtf";
-
+const MAX_FILE_BYTES = 10 * 1024 * 1024; // matches the server limit
+const ALLOWED_EXTENSIONS = ["pdf", "txt", "docx", "md", "csv", "json", "rtf"];
 export default function Dashboard() {
   const { user } = useAuth();
   const { awardXP } = useGamification();
@@ -81,6 +82,22 @@ export default function Dashboard() {
   };
 
   const handleFile = (f: File) => {
+    const ext = f.name.split(".").pop()?.toLowerCase() ?? "";
+
+    if (!ALLOWED_EXTENSIONS.includes(ext)) {
+      setError(
+        ext === "doc"
+          ? "⚠️ Old .doc files aren't supported. Save it as .docx or PDF and try again."
+          : "⚠️ That file type isn't supported. Use PDF, DOCX, TXT, MD, CSV, JSON or RTF."
+      );
+      return;
+    }
+    if (f.size > MAX_FILE_BYTES) {
+      setError(`⚠️ That file is ${(f.size / 1048576).toFixed(1)} MB. The limit is 10 MB.`);
+      return;
+    }
+
+    setError("");
     setFile(f);
     setMode("pdf");
   };
@@ -188,7 +205,7 @@ export default function Dashboard() {
             autoFocus
           />
           <label className="upload-btn" title="Attach a file">
-            <input type="file" accept={ACCEPTED_FILE_TYPES} onChange={e => e.target.files?.[0] && handleFile(e.target.files[0])} />
+            <input type="file" accept={ACCEPTED_FILE_TYPES} onChange={e => { const f = e.target.files?.[0]; if (f) handleFile(f); e.target.value = ""; }} />
             📎
           </label>
           <button type="button" className="voice-btn" onClick={startVoice} title="Voice input">🎤</button>
@@ -212,7 +229,7 @@ export default function Dashboard() {
               type="file"
               accept={ACCEPTED_FILE_TYPES}
               hidden
-              onChange={e => e.target.files?.[0] && handleFile(e.target.files[0])}
+              onChange={e => { const f = e.target.files?.[0]; if (f) handleFile(f); e.target.value = ""; }}
             />
             {file ? (
               <div className="pdf-file-preview">
