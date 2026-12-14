@@ -107,16 +107,27 @@ export default function Notes() {
     }
   };
 
-  const handleDelete = async (id: string) => {
-    await deleteDoc(doc(db, "notes", id));
-    setActiveNote(null);
-    await fetchNotes();
+    const handleDelete = async (id: string) => {
+    if (!window.confirm("Delete this note? This can't be undone.")) return;
+    try {
+      await deleteDoc(doc(db, "notes", id));
+      setActiveNote(null);
+      await fetchNotes();
+    } catch (e) {
+      console.error("Delete note error:", e);
+      alert("Couldn't delete the note. Please try again.");
+    }
   };
 
-  const handlePin = async (note: Note, e: React.MouseEvent) => {
+    const handlePin = async (note: Note, e: React.MouseEvent) => {
     e.stopPropagation();
-    await updateDoc(doc(db, "notes", note.id), { pinned: !note.pinned });
-    await fetchNotes();
+    try {
+      await updateDoc(doc(db, "notes", note.id), { pinned: !note.pinned });
+      await fetchNotes();
+    } catch (err) {
+      console.error("Pin note error:", err);
+      alert("Couldn't update the note. Please try again.");
+    }
   };
 
   const addTag = () => {
