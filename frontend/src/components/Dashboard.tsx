@@ -239,6 +239,9 @@ export default function Dashboard() {
                 placeholder="Optional: ask a specific question about this document…"
                 value={query}
                 onChange={e => setQuery(e.target.value)}
+                onKeyDown={e => {
+                  if (e.key === "Enter" && !loading) handleSubmit(e as any);
+                }}
               />
               <p className="pdf-query-hint">Your question will be answered directly using this document's content.</p>
             </div>
