@@ -105,7 +105,13 @@ export default function Navbar() {
         </button>
 
         <div className="sf-avatar-wrapper" ref={dropdownRef}>
-          <button className="sf-avatar-btn" onClick={() => setOpen(o => !o)}>
+          <button
+            className="sf-avatar-btn"
+            onClick={() => setOpen(o => !o)}
+            aria-label="Account menu"
+            aria-haspopup="true"
+            aria-expanded={open}
+          >
             <Avatar user={user} />
           </button>
 
@@ -119,22 +125,22 @@ export default function Navbar() {
                     <p className="sf-dropdown-email">{user.email}</p>
                   </div>
                   <div className="sf-dropdown-divider" />
-                  <span className="sf-dropdown-item" onClick={() => { navigate("/profile"); setOpen(false); }}>
+                  <button type="button" className="sf-dropdown-item" onClick={() => { navigate("/profile"); setOpen(false); }}>
                     👤 Profile
-                  </span>
+                  </button>
                   <div className="sf-dropdown-divider" />
-                  <span className="sf-dropdown-item sf-dropdown-signout" onClick={handleSignOut}>
+                  <button type="button" className="sf-dropdown-item sf-dropdown-signout" onClick={handleSignOut}>
                     🚪 Sign out
-                  </span>
+                  </button>
                 </>
               ) : (
                 <>
-                  <span className="sf-dropdown-item" onClick={() => { navigate("/login"); setOpen(false); }}>
+                  <button type="button" className="sf-dropdown-item" onClick={() => { navigate("/login"); setOpen(false); }}>
                     Login
-                  </span>
-                  <span className="sf-dropdown-item" onClick={() => { navigate("/signup"); setOpen(false); }}>
+                  </button>
+                  <button type="button" className="sf-dropdown-item" onClick={() => { navigate("/signup"); setOpen(false); }}>
                     Sign Up
-                  </span>
+                  </button>
                 </>
               )}
             </div>

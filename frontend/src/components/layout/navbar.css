@@ -173,10 +173,15 @@
 }
 
 .sf-dropdown-item {
-  padding: 9px 16px;
+  padding: 11px 16px;
   cursor: pointer;
   color: var(--text-2);
   font-size: 14px;
+  font-family: inherit;
+  text-align: left;
+  width: 100%;
+  background: none;
+  border: none;
   transition: background 0.15s, color 0.15s;
 }
 
