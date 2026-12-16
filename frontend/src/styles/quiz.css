@@ -6,18 +6,18 @@
 
 .quiz-score-banner {
   background: linear-gradient(135deg, rgba(124,106,247,0.15), rgba(192,132,252,0.1));
-  border: 1px solid rgba(124,106,247,0.3);
-  border-radius: 12px;
+  border: 1px solid var(--purple-border);
+  border-radius: var(--radius);
   padding: 14px 18px;
   text-align: center;
   font-size: 15px;
-  color: #c084fc;
+  color: var(--purple-2);
 }
-.quiz-score-banner strong { color: white; font-size: 18px; }
+.quiz-score-banner strong { color: var(--text); font-size: 18px; }
 
 .quiz-question-card {
-  background: #111118;
-  border: 1px solid #2a2a35;
+  background: var(--bg-2);
+  border: 1px solid var(--border);
   border-radius: 14px;
   padding: 20px;
   display: flex;
@@ -28,11 +28,11 @@
 .quiz-question-text {
   font-size: 15px;
   font-weight: 600;
-  color: white;
+  color: var(--text);
   margin: 0;
   line-height: 1.5;
 }
-.quiz-q-num { color: #7c6af7; margin-right: 4px; }
+.quiz-q-num { color: var(--purple); margin-right: 4px; }
 
 .quiz-options {
   display: flex;
@@ -44,46 +44,46 @@
   display: flex;
   align-items: center;
   gap: 12px;
-  background: #18181f;
-  border: 1px solid #2a2a35;
+  background: var(--bg-3);
+  border: 1px solid var(--border);
   border-radius: 10px;
   padding: 12px 14px;
   cursor: pointer;
   text-align: left;
-  transition: all 0.15s;
+  transition: border-color 0.15s, background 0.15s;
   font-family: inherit;
   width: 100%;
 }
-.quiz-option:hover:not(:disabled) { border-color: #7c6af7; background: rgba(124,106,247,0.06); }
+.quiz-option:hover:not(:disabled) { border-color: var(--purple); background: rgba(124,106,247,0.06); }
 .quiz-option:disabled { cursor: default; }
 
-.quiz-option.selected { border-color: #7c6af7; background: rgba(124,106,247,0.1); }
-.quiz-option.correct { border-color: #34d399; background: rgba(52,211,153,0.12); }
-.quiz-option.incorrect { border-color: #f87171; background: rgba(248,113,113,0.12); }
+.quiz-option.selected { border-color: var(--purple); background: var(--purple-bg); }
+.quiz-option.correct { border-color: var(--green); background: rgba(52,211,153,0.12); }
+.quiz-option.incorrect { border-color: var(--red); background: rgba(248,113,113,0.12); }
 
 .quiz-option-letter {
   width: 26px; height: 26px;
-  background: #1e1e27;
+  background: var(--bg-4);
   border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
   font-size: 12px;
   font-weight: 700;
-  color: #888;
+  color: var(--text-2);
   flex-shrink: 0;
 }
-.quiz-option.selected .quiz-option-letter { background: #7c6af7; color: white; }
-.quiz-option.correct .quiz-option-letter { background: #34d399; color: white; }
-.quiz-option.incorrect .quiz-option-letter { background: #f87171; color: white; }
+.quiz-option.selected .quiz-option-letter { background: var(--purple); color: white; }
+.quiz-option.correct .quiz-option-letter { background: var(--green); color: var(--bg); }
+.quiz-option.incorrect .quiz-option-letter { background: var(--red); color: var(--bg); }
 
-.quiz-option-text { font-size: 14px; color: #ddd; flex: 1; }
+.quiz-option-text { font-size: 14px; color: var(--text); flex: 1; }
 .quiz-icon { font-size: 14px; font-weight: 700; margin-left: auto; }
-.quiz-option.correct .quiz-icon { color: #34d399; }
-.quiz-option.incorrect .quiz-icon { color: #f87171; }
+.quiz-option.correct .quiz-icon { color: var(--green); }
+.quiz-option.incorrect .quiz-icon { color: var(--red); }
 
 .quiz-submit-btn {
-  background: linear-gradient(135deg, #7c6af7, #c084fc);
+  background: linear-gradient(135deg, var(--purple), var(--purple-2));
   border: none;
   color: white;
   padding: 10px 20px;
@@ -110,12 +110,12 @@
   font-weight: 700;
   margin: 0 0 4px;
 }
-.quiz-feedback.correct .quiz-feedback-title { color: #34d399; }
-.quiz-feedback.incorrect .quiz-feedback-title { color: #f87171; }
+.quiz-feedback.correct .quiz-feedback-title { color: var(--green); }
+.quiz-feedback.incorrect .quiz-feedback-title { color: var(--red); }
 
 .quiz-feedback-text {
   font-size: 13px;
-  color: #999;
+  color: var(--text-2);
   margin: 0;
   line-height: 1.5;
 }
