@@ -6,7 +6,7 @@
   width: 56px;
   height: 56px;
   border-radius: 50%;
-  background: linear-gradient(135deg, #6a5af9, #b372f3);
+  background: var(--grad-brand);
   border: none;
   color: white;
   font-size: 24px;
@@ -15,11 +15,11 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 8px 32px rgba(106, 90, 249, 0.45);
+  box-shadow: 0 8px 32px rgba(124, 106, 247, 0.45);
   transition: transform 0.15s, box-shadow 0.2s;
 }
-.chatw-launcher:hover { transform: translateY(-2px); box-shadow: 0 10px 36px rgba(106, 90, 249, 0.6); }
-.chatw-launcher--open { background: #1a1a1a; border: 1px solid #333; }
+.chatw-launcher:hover { transform: translateY(-2px); box-shadow: 0 10px 36px rgba(124, 106, 247, 0.6); }
+.chatw-launcher--open { background: var(--bg-3); border: 1px solid var(--border-2); }
 
 @media (max-width: 480px) {
   .chatw-launcher { bottom: calc(16px + env(safe-area-inset-bottom)); right: 16px; width: 50px; height: 50px; }
@@ -35,15 +35,15 @@
   height: 560px;
   max-height: calc(100vh - 140px);
   max-height: calc(100dvh - 140px);
-  background: #0d0d12;
-  border: 1px solid #2a2a35;
-  border-radius: 16px;
+  background: var(--bg-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
   box-shadow: 0 16px 48px rgba(0,0,0,0.6);
   z-index: 600;
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  color: white;
+  color: var(--text);
 }
 
 @media (max-width: 480px) {
@@ -63,36 +63,36 @@
   justify-content: space-between;
   align-items: flex-start;
   padding: 16px;
-  border-bottom: 1px solid #1e1e1e;
+  border-bottom: 1px solid var(--border);
   flex-shrink: 0;
 }
 .chatw-header-text { display: flex; flex-direction: column; gap: 2px; }
 .chatw-header-text strong { font-size: 15px; }
-.chatw-header-text span { font-size: 12px; color: #888; }
+.chatw-header-text span { font-size: 12px; color: var(--text-3); }
 
 .chatw-header-actions { display: flex; align-items: center; gap: 8px; }
 
 .chatw-clear-btn {
-  background: #2a2a2a;
-  border: 1px solid #444;
-  color: #aaa;
+  background: var(--border);
+  border: 1px solid var(--border-2);
+  color: var(--text-2);
   padding: 4px 10px;
   border-radius: 8px;
   cursor: pointer;
-  font-size: 11px;
-  transition: all 0.2s;
+  font-size: 12px;
+  transition: background 0.2s, color 0.2s;
 }
-.chatw-clear-btn:hover { background: #333; color: white; }
+.chatw-clear-btn:hover { background: var(--border-2); color: var(--text); }
 
 .chatw-close-btn {
   background: none;
   border: none;
-  color: #888;
+  color: var(--text-3);
   cursor: pointer;
   font-size: 14px;
   padding: 4px;
 }
-.chatw-close-btn:hover { color: white; }
+.chatw-close-btn:hover { color: var(--text); }
 
 /* BODY */
 .chatw-body {
@@ -102,7 +102,7 @@
 }
 .chatw-body::-webkit-scrollbar { width: 5px; }
 .chatw-body::-webkit-scrollbar-track { background: transparent; }
-.chatw-body::-webkit-scrollbar-thumb { background: #333; border-radius: 3px; }
+.chatw-body::-webkit-scrollbar-thumb { background: var(--border-2); border-radius: 3px; }
 
 /* EMPTY STATE */
 .chatw-empty {
@@ -116,7 +116,7 @@
   padding: 20px 0;
 }
 .chatw-empty-icon { font-size: 36px; }
-.chatw-empty p { font-size: 14px; color: #ccc; margin: 0; }
+.chatw-empty p { font-size: 14px; color: var(--text); margin: 0; }
 
 .chatw-suggestions {
   display: flex;
@@ -125,17 +125,17 @@
   width: 100%;
 }
 .chatw-suggestion {
-  background: #1a1a1a;
-  border: 1px solid #2a2a2a;
-  color: #bbb;
+  background: var(--bg-3);
+  border: 1px solid var(--border);
+  color: var(--text-2);
   padding: 8px 12px;
   border-radius: 10px;
   cursor: pointer;
   font-size: 12px;
   text-align: left;
-  transition: all 0.2s;
+  transition: border-color 0.2s, color 0.2s, background 0.2s;
 }
-.chatw-suggestion:hover { border-color: #6a5af9; color: white; background: rgba(106,90,249,0.1); }
+.chatw-suggestion:hover { border-color: var(--purple); color: var(--text); background: var(--purple-bg); }
 
 /* MESSAGES */
 .chatw-messages { display: flex; flex-direction: column; gap: 14px; }
@@ -147,27 +147,27 @@
 .chatw-msg--user .chatw-msg-bubble { align-items: flex-end; }
 
 .chatw-msg-content {
-  background: #1a1a1a;
-  border: 1px solid #2a2a2a;
+  background: var(--bg-3);
+  border: 1px solid var(--border);
   padding: 10px 12px;
   border-radius: 10px;
   font-size: 13px;
   line-height: 1.6;
-  color: #ddd;
+  color: var(--text);
   word-break: break-word;
   margin: 0;
 }
 .chatw-msg-content--user { font-family: inherit; white-space: pre-wrap; }
 .chatw-msg--user .chatw-msg-content {
-  background: rgba(106, 90, 249, 0.15);
-  border-color: rgba(106, 90, 249, 0.3);
-  color: white;
+  background: var(--purple-bg);
+  border-color: var(--purple-border);
+  color: var(--text);
 }
 
 /* TYPING INDICATOR */
 .chatw-typing {
-  background: #1a1a1a;
-  border: 1px solid #2a2a2a;
+  background: var(--bg-3);
+  border: 1px solid var(--border);
   padding: 12px 16px;
   border-radius: 10px;
   display: flex !important;
@@ -179,7 +179,7 @@
   display: inline-block;
   width: 6px;
   height: 6px;
-  background: #6a5af9;
+  background: var(--purple);
   border-radius: 50%;
   animation: chatw-bounce 1.2s infinite ease-in-out;
 }
@@ -190,36 +190,40 @@
   40% { transform: scale(1); opacity: 1; }
 }
 
+@media (prefers-reduced-motion: reduce) {
+  .chatw-typing span { animation: none; opacity: 0.8; }
+}
+
 /* INPUT BAR */
 .chatw-input-bar {
   flex-shrink: 0;
   padding: 10px 12px calc(14px + env(safe-area-inset-bottom));
-  border-top: 1px solid #1e1e1e;
+  border-top: 1px solid var(--border);
 }
 .chatw-file-chip {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  background: rgba(106,90,249,0.15);
-  border: 1px solid rgba(106,90,249,0.3);
-  color: #b372f3;
+  background: var(--purple-bg);
+  border: 1px solid var(--purple-border);
+  color: var(--purple-2);
   padding: 3px 10px;
   border-radius: 20px;
-  font-size: 11px;
+  font-size: 12px;
   margin-bottom: 6px;
 }
-.chatw-file-chip button { background: none; border: none; color: #b372f3; cursor: pointer; font-size: 11px; padding: 0; }
+.chatw-file-chip button { background: none; border: none; color: var(--purple-2); cursor: pointer; font-size: 12px; padding: 0; }
 
 .chatw-input-row {
   display: flex;
   align-items: flex-end;
   gap: 8px;
-  background: #1a1a1a;
-  border: 1px solid #333;
+  background: var(--bg-3);
+  border: 1px solid var(--border-2);
   border-radius: 10px;
   padding: 8px 10px;
 }
-.chatw-input-row:focus-within { border-color: #6a5af9; }
+.chatw-input-row:focus-within { border-color: var(--purple); }
 
 .chatw-attach-btn { font-size: 16px; cursor: pointer; flex-shrink: 0; opacity: 0.7; transition: opacity 0.2s; }
 .chatw-attach-btn:hover { opacity: 1; }
@@ -228,7 +232,7 @@
   flex: 1;
   background: transparent;
   border: none;
-  color: white;
+  color: var(--text);
   font-size: 16px;
   outline: none;
   resize: none;
@@ -237,10 +241,10 @@
   max-height: 100px;
   overflow-y: auto;
 }
-.chatw-textarea::placeholder { color: #555; }
+.chatw-textarea::placeholder { color: var(--text-3); }
 
 .chatw-send-btn {
-  background: linear-gradient(90deg, #6a5af9, #b372f3);
+  background: var(--grad-brand);
   border: none;
   color: white;
   width: 44px;
@@ -257,16 +261,17 @@
 .chatw-send-btn:disabled { opacity: 0.4; cursor: not-allowed; }
 .chatw-send-btn:not(:disabled):hover { opacity: 0.85; }
 
+/* RETRY */
 .chatw-retry-btn {
   align-self: flex-start;
   min-height: 36px;
-  background: rgba(106, 90, 249, 0.15);
-  border: 1px solid rgba(106, 90, 249, 0.4);
-  color: #c4b8ff;
+  background: var(--purple-bg);
+  border: 1px solid var(--purple-border);
+  color: var(--purple-2);
   padding: 6px 14px;
   border-radius: 10px;
   cursor: pointer;
   font-size: 13px;
   font-family: inherit;
 }
-.chatw-retry-btn:hover { background: rgba(106, 90, 249, 0.25); }
+.chatw-retry-btn:hover { background: rgba(124, 106, 247, 0.25); }
