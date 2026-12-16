@@ -76,7 +76,7 @@ export default function StudyResponse({ data, onCopy, onSaveNote, copied, saving
           </div>
         </div>
 
-        <div className="study-card-body">
+                <div className="study-card-body">
           {data.overview && (
             <section className="study-section">
               <h2 className="study-h2">📄 Document Overview</h2>
@@ -84,20 +84,24 @@ export default function StudyResponse({ data, onCopy, onSaveNote, copied, saving
             </section>
           )}
 
-          <section className="study-section">
-            <h2 className="study-h2">📖 Explanation</h2>
-                        <MarkdownRenderer content={data.explanation || ""} />
-          </section>
-
-          <section className="study-section">
-            <h2 className="study-h2">📝 Summary</h2>
-            <MarkdownRenderer content={data.summary || ""} />
-          </section>
+          {data.summary && (
+            <section className="study-section">
+              <h2 className="study-h2">📝 Summary</h2>
+              <MarkdownRenderer content={data.summary} />
+            </section>
+          )}
 
           {data.keyNotes?.length > 0 && (
             <section className="study-section">
               <h2 className="study-h2">🔑 Key Notes</h2>
               <MarkdownRenderer content={data.keyNotes.map(n => `- ${n}`).join("\n")} />
+            </section>
+          )}
+
+          {data.explanation && (
+            <section className="study-section">
+              <h2 className="study-h2">📖 Explanation</h2>
+              <MarkdownRenderer content={data.explanation} />
             </section>
           )}
         </div>
