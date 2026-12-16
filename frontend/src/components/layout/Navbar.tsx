@@ -92,7 +92,9 @@ export default function Navbar() {
               {label}
             </Link>
           ))}
-          <button className="sf-link" onClick={() => { openChat(); setMenuOpen(false); }}>AI Tutor</button>
+          {user && (
+            <button className="sf-link" onClick={() => { openChat(); setMenuOpen(false); }}>AI Tutor</button>
+          )}
         </div>
 
         <button
