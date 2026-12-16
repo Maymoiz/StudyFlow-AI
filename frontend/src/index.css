@@ -18,7 +18,7 @@
   --green:     #34d399;
   --red:       #f87171;
   --grad:      linear-gradient(135deg, hsl(302, 90%, 69%), hsl(275, 95%, 75%));
-  --grad-h:    linear-gradient(135deg, #9580ff, #d4a0ff);
+  --grad-btn:  linear-gradient(135deg, #6d5ae6, #9b50d8);
   --grad-brand: linear-gradient(135deg, var(--purple), var(--purple-2));
   --surface-1: var(--bg-2);
   --surface-2: var(--bg-3);
