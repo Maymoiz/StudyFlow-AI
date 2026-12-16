@@ -246,7 +246,7 @@ export default function Dashboard() {
               <div className="pdf-dropzone-inner">
                 <span className="pdf-dropzone-icon">📄</span>
                 <p className="pdf-dropzone-title">Drop your document here</p>
-                <p className="pdf-dropzone-sub">or click to browse — PDF, DOC, DOCX, TXT, MD, CSV supported</p>
+                <p className="pdf-dropzone-sub">or click to browse. PDF, DOCX, TXT, MD, CSV, JSON, RTF, up to 10 MB</p>
               </div>
             )}
           </div>
