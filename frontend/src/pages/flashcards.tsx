@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { useAuth } from "../context/AuthContext";
 import { useGamification } from "../hooks/useGamification";
-import { collection, addDoc, getDocs, deleteDoc, doc, query, where, serverTimestamp, updateDoc } from "firebase/firestore";
+import { collection, getDocs, deleteDoc, doc, query, where, serverTimestamp, updateDoc, writeBatch } from "firebase/firestore";
 import { db } from "../firebase";
 import { API } from "../config";
 import "../styles/flashcards.css";
@@ -137,9 +137,10 @@ Make the questions clear and the answers concise (1-3 sentences max). Cover diff
 
       const res = await authorizedFetch(API.search, { method: "POST", body: formData });
       const data = await res.json();
+      if (data.error) { setGenError(data.error); return; }
 
       // Parse the JSON from the AI response
-      let parsed: { front: string; back: string }[] = [];
+      let parsed: unknown[] = [];
       try {
         const text = (data.answer || "").trim();
         // Try direct parse first (json_object mode may wrap in {cards: [...]} or return array directly)
@@ -161,15 +162,32 @@ Make the questions clear and the answers concise (1-3 sentences max). Cover diff
         return;
       }
 
-      if (parsed.length === 0) {
-        setGenError("No flashcards generated. Try a more specific topic.");
+      // Keep only well-formed, non-duplicate cards (and no more than requested)
+      const seen = new Set<string>();
+      const validCards: { front: string; back: string }[] = [];
+      for (const item of parsed) {
+        const c = item as { front?: unknown; back?: unknown } | null;
+        if (!c || typeof c.front !== "string" || typeof c.back !== "string") continue;
+        const front = c.front.trim().slice(0, 300);
+        const back = c.back.trim().slice(0, 600);
+        if (!front || !back) continue;
+        const key = front.toLowerCase();
+        if (seen.has(key)) continue;
+        seen.add(key);
+        validCards.push({ front, back });
+        if (validCards.length >= genCount) break;
+      }
+
+      if (validCards.length === 0) {
+        setGenError("No usable flashcards were generated. Try a more specific topic.");
         return;
       }
 
-      // Save to Firestore
+      // Save everything in ONE atomic batch: every card is saved, or none
       const today = localDate();
-      const batch = parsed.map(card =>
-        addDoc(collection(db, "flashcards"), {
+      const batch = writeBatch(db);
+      for (const card of validCards) {
+        batch.set(doc(collection(db, "flashcards")), {
           userId: user.uid,
           front: card.front,
           back: card.back,
@@ -180,14 +198,18 @@ Make the questions clear and the answers concise (1-3 sentences max). Cover diff
           easeFactor: 2.5,
           repetitions: 0,
           createdAt: serverTimestamp(),
-        })
-      );
-      await Promise.all(batch);
+        });
+      }
+      await batch.commit();
+
+      if (validCards.length < genCount) {
+        toast.info(`Saved ${validCards.length} of ${genCount} cards. The AI returned fewer usable ones.`);
+      }
       void awardXP("search").catch(console.error);
       await fetchCards();
       setView("decks");
       setGenTopic(""); setGenDeck(""); setGenFile(null);
-    } catch (e) {
+    } catch {
       setGenError("Something went wrong. Please try again.");
     } finally {
       setGenerating(false);
