@@ -114,17 +114,6 @@
 @keyframes spin { to { transform: rotate(360deg); } }
 
 /* STATUS */
-.file-info {
-  margin-top: 10px;
-  color: var(--purple-2);
-  font-size: 13px;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-.file-info span { cursor: pointer; color: var(--text-3); font-size: 12px; }
-.file-info span:hover { color: var(--red); }
-
 .listening {
   margin-top: 10px;
   color: var(--purple-2);
@@ -167,66 +156,7 @@
   100% { background-position: -200% 0; }
 }
 
-/* RESPONSE */
-.response-box {
-  margin-top: 32px;
-  display: flex;
-  flex-direction: column;
-  gap: 24px;
-}
-
-/* AI ANSWER CARD */
-.ai-answer-card {
-  background: var(--bg-2);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-  overflow: hidden;
-}
-
-.ai-answer-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 12px 20px;
-  border-bottom: 1px solid var(--border);
-  background: var(--bg-3);
-}
-
-.ai-answer-badge {
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--purple-2);
-  letter-spacing: 0.3px;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.ai-copy-btn {
-  background: var(--bg-4);
-  border: 1px solid var(--border-2);
-  color: var(--text-2);
-  padding: 4px 12px;
-  border-radius: 6px;
-  cursor: pointer;
-  font-size: 12px;
-  font-family: var(--sans);
-  transition: background 0.15s, color 0.15s;
-}
-.ai-copy-btn:hover { background: var(--border); color: var(--text); }
-
-.ai-answer-body { padding: 24px; }
-
 /* VIDEOS */
-.videos-heading {
-  font-size: 12px;
-  font-weight: 700;
-  color: var(--text-3);
-  text-transform: uppercase;
-  letter-spacing: 1px;
-  margin-bottom: 14px;
-}
-
 .video-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
@@ -390,101 +320,4 @@
   transition: border-color 0.2s;
 }
 .pdf-query-input:focus { border-color: var(--purple); }
-.pdf-query-input::placeholder { color: var(--text-3); }
-
-.pdf-generate-btn {
-  background: var(--grad-btn);
-  border: none;
-  color: white;
-  padding: 14px 24px;
-  border-radius: var(--radius);
-  cursor: pointer;
-  font-size: 16px;
-  font-weight: 700;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  transition: opacity 0.2s, transform 0.15s;
-  font-family: inherit;
-}
-.pdf-generate-btn:not(:disabled):hover { opacity: 0.88; transform: translateY(-1px); }
-.pdf-generate-btn:disabled { opacity: 0.4; cursor: not-allowed; }
-
-/* ─── PDF BANNER ─────────────────────────────────────────────── */
-.pdf-source-banner {
-  background: var(--purple-bg);
-  border: 1px solid var(--purple-border);
-  border-radius: 10px;
-  padding: 12px 16px;
-  font-size: 14px;
-  color: var(--text-2);
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-.pdf-source-banner strong { color: var(--text); }
-.pdf-chars { margin-left: auto; font-size: 12px; color: var(--text-3); }
-
-/* ─── LOADING MESSAGE ───────────────────────────────────────── */
-.loading-msg {
-  color: var(--purple-2);
-  font-size: 14px;
-  font-weight: 600;
-  margin-bottom: 8px;
-  animation: pulse 1.5s ease-in-out infinite;
-}
-@keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
-
-/* ─── ANSWER ACTIONS ─────────────────────────────────────────── */
-.ai-answer-actions {
-  display: flex;
-  gap: 8px;
-  align-items: center;
-}
-
-.ai-save-btn {
-  background: var(--bg-4);
-  border: 1px solid var(--border-2);
-  color: var(--text-2);
-  padding: 4px 12px;
-  border-radius: 6px;
-  cursor: pointer;
-  font-size: 12px;
-  font-family: inherit;
-  transition: background 0.15s, color 0.15s;
-}
-.ai-save-btn:hover { background: var(--border); color: var(--text); }
-
-.pdf-query-hint {
-  font-size: 12px;
-  color: var(--text-3);
-  margin: 6px 0 0;
-}
-
-/* ─── MOBILE ─────────────────────────────────────────────────── */
-@media (max-width: 600px) {
-  .dashboard { padding: 24px 16px; }
-  .dashboard-hero { margin-bottom: 24px; }
-  .dashboard-hero h1 { font-size: 28px; }
-  .dashboard-sub { font-size: 14px; }
-
-  .search-box { padding: 8px 8px 8px 14px; gap: 4px; }
-
-  .upload-btn,
-  .voice-btn {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-width: 44px;
-    min-height: 44px;
-  }
-
-  .go-btn { min-width: 44px; min-height: 44px; padding: 8px 14px; }
-
-  .dash-tab { padding: 10px 8px; font-size: 13px; }
-
-  .pdf-dropzone { padding: 32px 16px; }
-  .pdf-dropzone.has-file { padding: 16px; }
-}
+.pdf-query-input::placeholder {
