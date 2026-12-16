@@ -30,9 +30,10 @@ interface Props {
   onSaveNote?: () => void;
   copied?: boolean;
   savingNote?: boolean;
+    onMakeFlashcards?: () => void;
 }
 
-export default function StudyResponse({ data, onCopy, onSaveNote, copied, savingNote }: Props) {
+export default function StudyResponse({ data, onCopy, onSaveNote, onMakeFlashcards, copied, savingNote }: Props) {
   const [showVideos, setShowVideos] = useState(false);
   // Drop malformed questions so one bad item from the AI can't crash the page
   const quiz = (data.quiz ?? []).filter(
@@ -70,11 +71,7 @@ export default function StudyResponse({ data, onCopy, onSaveNote, copied, saving
           <span className="study-card-badge">🤖 AI Answer</span>
           <div className="study-card-actions">
             {onCopy && <button className="study-action-btn" onClick={onCopy}>{copied ? "✓ Copied" : "Copy"}</button>}
-            {onSaveNote && (
-              <button className="study-action-btn" onClick={onSaveNote} disabled={savingNote}>
-                {savingNote ? "Saving…" : "📝 Save Note"}
-              </button>
-            )}
+           
           </div>
         </div>
 
@@ -109,6 +106,22 @@ export default function StudyResponse({ data, onCopy, onSaveNote, copied, saving
         </div>
       </div>
 
+      {/* ACTIONS (what to do next with this answer) */}
+      {(onSaveNote || onMakeFlashcards) && (
+        <div className="study-actions">
+          {onSaveNote && (
+            <button className="study-action-primary" onClick={onSaveNote} disabled={savingNote}>
+              {savingNote ? "Saving…" : "📝 Save to Notes"}
+            </button>
+          )}
+          {onMakeFlashcards && (
+            <button className="study-action-primary" onClick={onMakeFlashcards}>
+              🃏 Make flashcards
+            </button>
+          )}
+        </div>
+      )}
+      
             {/* QUIZ (always visible, right under the answer) */}
       {quiz.length > 0 && (
         <div className="study-quiz-section">

@@ -8,7 +8,7 @@ import "../styles/flashcards.css";
 import { authorizedFetch } from "../lib/authorizedFetch";
 import { localDate } from "../lib/dates";
 import { useToast } from "../context/ToastContext";
-
+import { useLocation, useNavigate } from "react-router-dom";
 interface Flashcard {
   id: string;
   front: string;
@@ -56,7 +56,8 @@ export default function Flashcards() {
   const answeringRef = useRef(false);
   const { user } = useAuth();
   const { awardXP } = useGamification();
-    const toast = useToast();
+  const location = useLocation();
+  const navigate = useNavigate();
 
   const [cards, setCards] = useState<Flashcard[]>([]);
   const [decks, setDecks] = useState<Deck[]>([]);
@@ -80,6 +81,17 @@ export default function Flashcards() {
 
   useEffect(() => { if (user) fetchCards(); }, [user]);
 
+  
+  // Arrived from the Dashboard's "Make flashcards" button: open the generate form prefilled
+  useEffect(() => {
+    const topic = (location.state as { topic?: string } | null)?.topic;
+    if (!topic) return;
+    setGenTopic(topic.slice(0, 200));
+    setGenDeck(topic.slice(0, 40));
+    setView("generate");
+    // Clear the state so a page refresh doesn't reopen the form
+    navigate(location.pathname, { replace: true, state: null });
+  }, [location.state, location.pathname, navigate]);
   const fetchCards = async () => {
     if (!user) return;
     setLoading(true);

@@ -9,6 +9,7 @@ import { authorizedFetch } from "../lib/authorizedFetch";
 import { collection, addDoc, serverTimestamp } from "firebase/firestore";
 import { db } from "../firebase";
 import { useToast } from "../context/ToastContext";
+import { useNavigate } from "react-router-dom";
 
 const ACCEPTED_FILE_TYPES = ".pdf,.txt,.docx,.md,.csv,.json,.rtf";
 const MAX_FILE_BYTES = 10 * 1024 * 1024; // matches the server limit
@@ -28,6 +29,9 @@ export default function Dashboard() {
   const [error, setError] = useState("");
   const [mode, setMode] = useState<"search" | "pdf">("search");
   const [copied, setCopied] = useState(false);
+    const navigate = useNavigate();
+  // The question or file name the current answer was generated for
+  const [submittedTopic, setSubmittedTopic] = useState("");
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const LOADING_MSGS = {
@@ -63,6 +67,7 @@ export default function Dashboard() {
       const data = await res.json();
       if (data.error) { setError(`⚠️ ${data.error}`); return; }
       setResponse(data);
+      setSubmittedTopic(query.trim() || (file ? file.name.replace(/\.[^.]+$/, "") : ""));
       void awardXP(isFileMode(file) ? "pdf" : "search").catch(console.error);
 
       if (user) {
@@ -147,6 +152,13 @@ export default function Dashboard() {
     setTimeout(() => setCopied(false), 2000);
   };
 
+    const handleMakeFlashcards = () => {
+    if (!submittedTopic) {
+      toast.info("Ask a question first, then make flashcards from it.");
+      return;
+    }
+    navigate("/flashcards", { state: { topic: submittedTopic } });
+  };
   const [savingNote, setSavingNote] = useState(false);
 
   const handleSaveAsNote = async () => {
@@ -164,7 +176,7 @@ export default function Dashboard() {
       // from, so saved notes show up there immediately.
       await addDoc(collection(db, "notes"), {
         userId: user.uid,
-        title: query.trim() || response.fileName || "AI Generated Note",
+        title: submittedTopic || response.fileName || "AI Generated Note",
         content,
         subject: "Other",
         tags: [],
@@ -285,7 +297,7 @@ export default function Dashboard() {
       )}
 
       {response && !loading && (
-        <StudyResponse data={response} onCopy={handleCopy} onSaveNote={handleSaveAsNote} copied={copied} savingNote={savingNote} />
+        <StudyResponse data={response} onCopy={handleCopy} onSaveNote={handleSaveAsNote} onMakeFlashcards={handleMakeFlashcards} copied={copied} savingNote={savingNote} />
       )}
     </div>
   );

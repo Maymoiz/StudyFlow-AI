@@ -184,3 +184,26 @@
   flex-direction: column;
   gap: 14px;
 }
+
+
+.study-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.study-action-primary {
+  min-height: 44px;
+  padding: 10px 18px;
+  background: #1e1e27;
+  border: 1px solid #35353f;
+  border-radius: 10px;
+  color: #e2e2ea;
+  font-size: 14px;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
+}
+.study-action-primary:hover:not(:disabled) { background: #2a2a35; border-color: #7c6af7; }
+.study-action-primary:disabled { opacity: 0.5; cursor: not-allowed; }
