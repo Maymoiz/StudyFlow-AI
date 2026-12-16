@@ -34,8 +34,10 @@ interface Props {
 
 export default function StudyResponse({ data, onCopy, onSaveNote, copied, savingNote }: Props) {
   const [showVideos, setShowVideos] = useState(false);
-  const [showQuiz, setShowQuiz] = useState(false);
-
+  // Drop malformed questions so one bad item from the AI can't crash the page
+  const quiz = (data.quiz ?? []).filter(
+    q => q && typeof q.question === "string" && q.options && typeof q.options === "object" && Object.keys(q.options).length >= 2
+  );
   return (
     <div className="study-response">
       {data.fileName && (
@@ -107,6 +109,14 @@ export default function StudyResponse({ data, onCopy, onSaveNote, copied, saving
         </div>
       </div>
 
+            {/* QUIZ (always visible, right under the answer) */}
+      {quiz.length > 0 && (
+        <div className="study-quiz-section">
+          <h2 className="study-h2">❓ Test yourself ({quiz.length} questions)</h2>
+          <InteractiveQuiz questions={quiz} />
+        </div>
+      )}
+
       {/* OPTIONAL VIDEOS TOGGLE */}
       {data.videos && data.videos.length > 0 && (
         <div className="study-toggle-section">
@@ -133,16 +143,7 @@ export default function StudyResponse({ data, onCopy, onSaveNote, copied, saving
         </div>
       )}
 
-      {/* OPTIONAL QUIZ TOGGLE */}
-      {data.quiz && data.quiz.length > 0 && (
-        <div className="study-toggle-section">
-          <button className="study-toggle-btn" onClick={() => setShowQuiz(v => !v)}>
-            <span>❓ Quiz ({data.quiz.length} questions)</span>
-            <span className={`study-chevron ${showQuiz ? "open" : ""}`}>▾</span>
-          </button>
-          {showQuiz && <InteractiveQuiz questions={data.quiz} />}
-        </div>
-      )}
+    
     </div>
   );
 }
