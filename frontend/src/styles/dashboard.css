@@ -320,4 +320,65 @@
   transition: border-color 0.2s;
 }
 .pdf-query-input:focus { border-color: var(--purple); }
-.pdf-query-input::placeholder {
+.pdf-query-input::placeholder { color: var(--text-3); }
+
+.pdf-generate-btn {
+  background: var(--grad-btn);
+  border: none;
+  color: white;
+  padding: 14px 24px;
+  border-radius: var(--radius);
+  cursor: pointer;
+  font-size: 16px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: opacity 0.2s, transform 0.15s;
+  font-family: inherit;
+}
+.pdf-generate-btn:not(:disabled):hover { opacity: 0.88; transform: translateY(-1px); }
+.pdf-generate-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+.pdf-query-hint {
+  font-size: 12px;
+  color: var(--text-3);
+  margin: 6px 0 0;
+}
+
+/* ─── LOADING MESSAGE ───────────────────────────────────────── */
+.loading-msg {
+  color: var(--purple-2);
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: 8px;
+  animation: pulse 1.5s ease-in-out infinite;
+}
+@keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+
+/* ─── MOBILE ─────────────────────────────────────────────────── */
+@media (max-width: 600px) {
+  .dashboard { padding: 24px 16px; }
+  .dashboard-hero { margin-bottom: 24px; }
+  .dashboard-hero h1 { font-size: 28px; }
+  .dashboard-sub { font-size: 14px; }
+
+  .search-box { padding: 8px 8px 8px 14px; gap: 4px; }
+
+  .upload-btn,
+  .voice-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  .go-btn { min-width: 44px; min-height: 44px; padding: 8px 14px; }
+
+  .dash-tab { padding: 10px 8px; font-size: 13px; }
+
+  .pdf-dropzone { padding: 32px 16px; }
+  .pdf-dropzone.has-file { padding: 16px; }
+}
