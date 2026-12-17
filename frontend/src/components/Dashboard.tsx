@@ -1,4 +1,4 @@
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 import { useAuth } from "../context/AuthContext";
 import StudyResponse from "./StudyResponse";
 import type { StudyData } from "./StudyResponse";
@@ -24,7 +24,7 @@ export default function Dashboard() {
   const [dragOver, setDragOver] = useState(false);
   const [listening, setListening] = useState(false);
   const [loading, setLoading] = useState(false);
-  const [loadingMsg, setLoadingMsg] = useState("");
+  
   const [response, setResponse] = useState<StudyData | null>(null);
   const [error, setError] = useState("");
   const [mode, setMode] = useState<"search" | "pdf">("search");
@@ -34,9 +34,15 @@ export default function Dashboard() {
   const [submittedTopic, setSubmittedTopic] = useState("");
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  const LOADING_MSGS = {
-    search: ["Thinking…", "Generating explanation…", "Building your quiz…"],
-    pdf: ["Reading your document…", "Extracting content…", "Generating study materials…"],
+  const abortRef = useRef<AbortController | null>(null);
+
+  // Cancel any in-flight request if the page is left
+  useEffect(() => {
+    return () => abortRef.current?.abort();
+  }, []);
+
+  const handleCancel = () => {
+    abortRef.current?.abort();
   };
 
   const isFileMode = (f: File | null) => !!f;
@@ -49,13 +55,8 @@ export default function Dashboard() {
     setError("");
     setResponse(null);
 
-    let msgIdx = 0;
-    const msgs = LOADING_MSGS[isFileMode(file) ? "pdf" : "search"];
-    setLoadingMsg(msgs[0]);
-    const msgInterval = setInterval(() => {
-      msgIdx = (msgIdx + 1) % msgs.length;
-      setLoadingMsg(msgs[msgIdx]);
-    }, 2500);
+    const controller = new AbortController();
+    abortRef.current = controller;
 
     const formData = new FormData();
     formData.append("query", query.trim());
@@ -63,8 +64,9 @@ export default function Dashboard() {
     if (file) formData.append("file", file);
 
     try {
-      const res = await authorizedFetch(API.search, { method: "POST", body: formData });
+      const res = await authorizedFetch(API.search, { method: "POST", body: formData, signal: controller.signal });
       const data = await res.json();
+      if (controller.signal.aborted) return; // cancelled, drop the reply
       if (data.error) { setError(`⚠️ ${data.error}`); return; }
       setResponse(data);
       setSubmittedTopic(query.trim() || (file ? file.name.replace(/\.[^.]+$/, "") : ""));
@@ -81,10 +83,13 @@ export default function Dashboard() {
         }
       }
     } catch {
+      if (controller.signal.aborted) return; // cancelled on purpose, no error
       setError("⚠️ Could not reach the AI — please try again in a moment.");
     } finally {
-      clearInterval(msgInterval);
-      setLoading(false);
+      if (abortRef.current === controller) {
+        abortRef.current = null;
+        setLoading(false);
+      }
     }
   };
 
@@ -279,7 +284,7 @@ export default function Dashboard() {
           )}
 
           <button className="pdf-generate-btn" onClick={handleSubmit as any} disabled={loading || !file}>
-            {loading ? <><span className="go-spinner" /> {loadingMsg}</> : "✨ Generate Study Materials"}
+            {loading ? <><span className="go-spinner" /> Working on it…</> : "✨ Generate Study Materials"}
           </button>
         </div>
       )}
@@ -287,12 +292,19 @@ export default function Dashboard() {
       {listening && <p className="listening">🎤 Listening…</p>}
       {error && <p className="dashboard-error">{error}</p>}
 
-      {loading && mode === "search" && (
-        <div className="dashboard-loading">
-          <p className="loading-msg">{loadingMsg}</p>
-          <div className="dashboard-skeleton" />
-          <div className="dashboard-skeleton dashboard-skeleton--short" />
-          <div className="dashboard-skeleton" />
+      {loading && (
+        <div className="dashboard-loading" role="status" aria-live="polite">
+          <p className="loading-msg">Working on it…</p>
+          {mode === "search" && (
+            <>
+              <div className="dashboard-skeleton" />
+              <div className="dashboard-skeleton dashboard-skeleton--short" />
+              <div className="dashboard-skeleton" />
+            </>
+          )}
+          <button type="button" className="study-action-btn" onClick={handleCancel}>
+            Cancel
+          </button>
         </div>
       )}
 
