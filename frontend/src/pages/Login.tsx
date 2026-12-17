@@ -39,6 +39,7 @@ export default function Login() {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const [googleLoading, setGoogleLoading] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
   const navigate = useNavigate();
 
   async function handleLogin(e: React.FormEvent) {
@@ -98,12 +99,13 @@ export default function Login() {
       {/* RIGHT PANEL */}
       <div className="auth-right">
         <div className="auth-box">
+                    <div className="auth-mobile-brand"><span aria-hidden="true">🎓</span> StudyFlow AI</div>
           <div className="auth-box-header">
             <h2>Welcome back</h2>
             <p className="auth-sub">Sign in to continue to StudyFlow</p>
           </div>
 
-          {error && <p className="auth-error">⚠️ {error}</p>}
+          {error && <p className="auth-error" role="alert">⚠️ {error}</p>}
 
           <button className="auth-google-btn" onClick={handleGoogle} disabled={googleLoading || loading}>
             {googleLoading ? <span className="auth-spinner" style={{ borderTopColor: "#4285f4" }} /> : (
@@ -122,9 +124,10 @@ export default function Login() {
           <div className="auth-divider">or</div>
 
           <form onSubmit={handleLogin} style={{ display: "flex", flexDirection: "column", gap: "16px" }}>
-            <div className="auth-field">
-              <label>Email</label>
+                        <div className="auth-field">
+              <label htmlFor="login-email">Email</label>
               <input
+                id="login-email"
                 type="email"
                 placeholder="you@example.com"
                 value={email}
@@ -135,15 +138,26 @@ export default function Login() {
             </div>
 
             <div className="auth-field">
-              <label>Password</label>
-              <input
-                type="password"
-                placeholder="••••••••"
-                value={password}
-                onChange={e => setPassword(e.target.value)}
-                required
-                autoComplete="current-password"
-              />
+              <label htmlFor="login-password">Password</label>
+              <div className="auth-pw-wrap">
+                <input
+                  id="login-password"
+                  type={showPassword ? "text" : "password"}
+                  placeholder="••••••••"
+                  value={password}
+                  onChange={e => setPassword(e.target.value)}
+                  required
+                  autoComplete="current-password"
+                />
+                <button
+                  type="button"
+                  className="auth-pw-toggle"
+                  onClick={() => setShowPassword(s => !s)}
+                  aria-pressed={showPassword}
+                >
+                  {showPassword ? "Hide" : "Show"}
+                </button>
+              </div>
             </div>
 
             <button type="submit" className="auth-btn" disabled={loading || googleLoading}>
@@ -153,7 +167,7 @@ export default function Login() {
 
           <p className="auth-switch">
             Don't have an account?{" "}
-            <span onClick={() => navigate("/signup")}>Create one</span>
+            <button type="button" onClick={() => navigate("/signup")}>Create one</button>
           </p>
         </div>
       </div>

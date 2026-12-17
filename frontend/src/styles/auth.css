@@ -288,3 +288,22 @@
   .auth-btn { min-height: 48px; }
   .auth-google-btn { min-height: 48px; }
 }
+/* SHOW / HIDE PASSWORD */
+.auth-pw-wrap { position: relative; }
+.auth-pw-wrap input { padding-right: 70px; }
+.auth-pw-toggle {
+  position: absolute;
+  right: 4px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: none;
+  border: none;
+  color: var(--purple-2);
+  font-size: 13px;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  padding: 0 12px;
+  min-height: 44px;
+}
+.auth-pw-toggle:hover { text-decoration: underline; }
