@@ -53,6 +53,7 @@ function calculateNextReview(card: Flashcard, quality: 0 | 1 | 2 | 3) {
 }
 
 export default function Flashcards() {
+    const toast = useToast();
   const answeringRef = useRef(false);
   const { user } = useAuth();
   const { awardXP } = useGamification();
