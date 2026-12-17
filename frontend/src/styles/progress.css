@@ -1,13 +1,13 @@
 .progress-page {
   padding: 40px;
-  color: white;
+  color: var(--text);
   max-width: 1100px;
   margin: 0 auto;
 }
 
 .progress-header { margin-bottom: 32px; }
-.progress-header h1 { font-size: 32px; margin: 0 0 4px; color: white; }
-.progress-sub { color: #888; font-size: 14px; margin: 0; }
+.progress-header h1 { font-size: 32px; margin: 0 0 4px; color: var(--text); }
+.progress-sub { color: var(--text-2); font-size: 14px; margin: 0; }
 
 /* STAT CARDS */
 .stat-cards {
@@ -18,20 +18,20 @@
 }
 
 .stat-card {
-  background: #1a1a1a;
-  border: 1px solid #2a2a2a;
-  border-radius: 12px;
+  background: var(--bg-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
   padding: 20px;
   display: flex;
   align-items: center;
   gap: 16px;
   transition: border-color 0.2s;
 }
-.stat-card:hover { border-color: #6a5af9; }
+.stat-card:hover { border-color: var(--purple); }
 
 .stat-icon { font-size: 28px; }
-.stat-value { font-size: 28px; font-weight: 700; margin: 0; color: white; line-height: 1; }
-.stat-label { font-size: 13px; color: #888; margin: 4px 0 0; }
+.stat-value { font-size: 28px; font-weight: 700; margin: 0; color: var(--text); line-height: 1; }
+.stat-label { font-size: 13px; color: var(--text-2); margin: 4px 0 0; }
 
 /* GRID LAYOUT */
 .progress-grid {
@@ -41,16 +41,16 @@
 }
 
 .progress-card {
-  background: #1a1a1a;
-  border: 1px solid #2a2a2a;
-  border-radius: 12px;
+  background: var(--bg-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
   padding: 24px;
 }
 
 .progress-card h2 {
-  font-size: 16px;
+  font-size: 14px;
   font-weight: 600;
-  color: #ccc;
+  color: var(--text-2);
   margin: 0 0 20px;
   text-transform: uppercase;
   letter-spacing: 0.5px;
@@ -58,7 +58,7 @@
 
 .full-width { grid-column: 1 / -1; }
 
-.progress-empty-msg { color: #555; font-size: 14px; margin: 0; }
+.progress-empty-msg { color: var(--text-2); font-size: 14px; margin: 0; }
 
 /* BAR CHART */
 .bar-chart {
@@ -66,7 +66,7 @@
   align-items: flex-end;
   gap: 12px;
   height: 160px;
-  padding-bottom: 24px;
+  padding-bottom: 28px;
   position: relative;
 }
 
@@ -83,7 +83,7 @@
 
 .bar {
   width: 100%;
-  background: linear-gradient(180deg, #b372f3, #6a5af9);
+  background: linear-gradient(180deg, var(--purple-2), var(--purple));
   border-radius: 4px 4px 0 0;
   min-height: 4px;
   transition: height 0.3s ease;
@@ -91,16 +91,16 @@
 
 .bar-count {
   font-size: 12px;
-  color: #b372f3;
+  color: var(--purple-2);
   font-weight: 600;
   min-height: 16px;
 }
 
 .bar-label {
   font-size: 12px;
-  color: #666;
+  color: var(--text-2);
   position: absolute;
-  bottom: -20px;
+  bottom: -24px;
 }
 
 /* SUBJECT BARS */
@@ -119,13 +119,13 @@
 .subject-bar-label {
   width: 130px;
   font-size: 13px;
-  color: #ccc;
+  color: var(--text);
   flex-shrink: 0;
 }
 
 .subject-bar-track {
   flex: 1;
-  background: #2a2a2a;
+  background: var(--border);
   border-radius: 4px;
   height: 8px;
   overflow: hidden;
@@ -140,7 +140,7 @@
 .subject-bar-count {
   width: 24px;
   font-size: 13px;
-  color: #888;
+  color: var(--text-2);
   text-align: right;
   flex-shrink: 0;
 }
@@ -157,7 +157,7 @@
   align-items: center;
   gap: 14px;
   padding: 12px 0;
-  border-bottom: 1px solid #222;
+  border-bottom: 1px solid var(--bg-4);
 }
 .recent-item:last-child { border-bottom: none; }
 
@@ -166,20 +166,29 @@
 .recent-text { flex: 1; min-width: 0; }
 .recent-query {
   font-size: 14px;
-  color: #ddd;
+  color: var(--text);
   margin: 0;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.recent-time { font-size: 12px; color: #555; margin: 2px 0 0; }
+.recent-time { font-size: 12px; color: var(--text-2); margin: 2px 0 0; }
 
 .recent-week {
   font-size: 12px;
-  color: #555;
+  color: var(--text-2);
   flex-shrink: 0;
 }
 
 @media (max-width: 720px) {
   .progress-grid { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 600px) {
+  .progress-page { padding: 20px 16px; }
+  .progress-header { margin-bottom: 20px; }
+  .progress-header h1 { font-size: 26px; }
+  .progress-card { padding: 18px; }
+  .bar-chart { gap: 8px; }
+  .subject-bar-label { width: 90px; font-size: 12px; }
 }
