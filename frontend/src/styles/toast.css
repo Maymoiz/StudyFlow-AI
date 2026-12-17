@@ -19,9 +19,9 @@
   gap: 12px;
   padding: 12px 14px;
   border-radius: 12px;
-  background: #18181f;
-  border: 1px solid #35353f;
-  color: #e2e2ea;
+  background: var(--bg-3);
+  border: 1px solid var(--border-2);
+  color: var(--text);
   font-size: 14px;
   line-height: 1.4;
   box-shadow: 0 8px 28px rgba(0, 0, 0, 0.5);
@@ -37,13 +37,13 @@
 .toast-close {
   background: none;
   border: none;
-  color: #9090a0;
+  color: var(--text-3);
   cursor: pointer;
   font-size: 14px;
   min-width: 32px;
   min-height: 32px;
 }
-.toast-close:hover { color: white; }
+.toast-close:hover { color: var(--text); }
 
 @keyframes toast-in {
   from { opacity: 0; transform: translateY(8px); }
