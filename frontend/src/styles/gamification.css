@@ -3,10 +3,10 @@
   position: fixed;
   bottom: 32px;
   right: 32px;
-  background: linear-gradient(135deg, #7c6af7, #c084fc);
+  background: var(--grad-btn);
   color: white;
   padding: 12px 20px;
-  border-radius: 12px;
+  border-radius: var(--radius);
   font-size: 16px;
   font-weight: 700;
   z-index: 1000;
@@ -26,8 +26,8 @@
   position: fixed;
   bottom: 80px;
   right: 32px;
-  background: #18181f;
-  border: 1px solid #7c6af7;
+  background: var(--bg-3);
+  border: 1px solid var(--purple);
   border-radius: 14px;
   padding: 14px 18px;
   display: flex;
@@ -47,14 +47,14 @@
 }
 
 .achievement-popup-icon { font-size: 28px; }
-.achievement-popup-title { font-size: 11px; color: #7c6af7; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; margin: 0 0 2px; }
-.achievement-popup-name { font-size: 15px; font-weight: 700; color: white; margin: 0; }
+.achievement-popup-title { font-size: 12px; color: var(--purple-2); font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; margin: 0 0 2px; }
+.achievement-popup-name { font-size: 15px; font-weight: 700; color: var(--text); margin: 0; }
 
 /* ─── LEVEL CARD ────────────────────────────────────────────── */
 .level-card {
   background: linear-gradient(135deg, #0d0b1e, #1a0a2e);
-  border: 1px solid rgba(124,106,247,0.3);
-  border-radius: 16px;
+  border: 1px solid var(--purple-border);
+  border-radius: var(--radius-lg);
   padding: 24px;
   display: flex;
   align-items: center;
@@ -82,7 +82,7 @@
 
 .level-badge {
   width: 64px; height: 64px;
-  background: linear-gradient(135deg, #7c6af7, #c084fc);
+  background: linear-gradient(135deg, var(--purple), var(--purple-2));
   border-radius: 50%;
   display: flex;
   flex-direction: column;
@@ -93,9 +93,9 @@
 }
 
 .level-num { font-size: 22px; font-weight: 800; color: white; line-height: 1; }
-.level-label { font-size: 10px; color: rgba(255,255,255,0.7); font-weight: 600; text-transform: uppercase; }
-.level-title { font-size: 18px; font-weight: 700; color: white; margin: 0 0 4px; }
-.level-xp { font-size: 13px; color: #9090a0; margin: 0; }
+.level-label { font-size: 12px; color: rgba(255,255,255,0.85); font-weight: 600; text-transform: uppercase; }
+.level-title { font-size: 18px; font-weight: 700; color: var(--text); margin: 0 0 4px; }
+.level-xp { font-size: 13px; color: var(--text-2); margin: 0; }
 
 .level-card-right {
   flex: 1;
@@ -112,12 +112,12 @@
 
 .level-progress-fill {
   height: 100%;
-  background: linear-gradient(90deg, #7c6af7, #c084fc);
+  background: linear-gradient(90deg, var(--purple), var(--purple-2));
   border-radius: 4px;
   transition: width 0.8s ease;
 }
 
-.level-next { font-size: 12px; color: #55556a; margin: 0; }
+.level-next { font-size: 12px; color: var(--text-2); margin: 0; }
 
 .level-streak {
   display: flex;
@@ -127,17 +127,17 @@
   margin-left: auto;
 }
 .streak-fire { font-size: 28px; }
-.streak-num { font-size: 24px; font-weight: 800; color: white; line-height: 1; }
-.streak-label { font-size: 11px; color: #55556a; }
+.streak-num { font-size: 24px; font-weight: 800; color: var(--text); line-height: 1; }
+.streak-label { font-size: 12px; color: var(--text-2); }
 
 /* ─── TABS ──────────────────────────────────────────────────── */
 .progress-tabs {
   display: flex;
   gap: 8px;
   margin-bottom: 24px;
-  background: #18181f;
-  border: 1px solid #2a2a35;
-  border-radius: 12px;
+  background: var(--bg-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
   padding: 6px;
 }
 
@@ -149,13 +149,13 @@
   cursor: pointer;
   font-size: 14px;
   font-weight: 600;
-  color: #9090a0;
+  color: var(--text-2);
   background: transparent;
-  transition: all 0.2s;
+  transition: background 0.2s, color 0.2s;
   font-family: inherit;
 }
-.progress-tab:hover { color: white; background: #1e1e27; }
-.progress-tab.active { background: linear-gradient(135deg, #7c6af7, #c084fc); color: white; }
+.progress-tab:hover { color: var(--text); background: var(--bg-4); }
+.progress-tab.active { background: var(--grad-btn); color: white; }
 
 /* ─── ACHIEVEMENTS GRID ─────────────────────────────────────── */
 .achievements-grid {
@@ -165,9 +165,9 @@
 }
 
 .achievement-card {
-  background: #111118;
-  border: 1px solid #2a2a35;
-  border-radius: 12px;
+  background: var(--bg-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
   padding: 16px;
   display: flex;
   align-items: center;
@@ -175,17 +175,18 @@
   transition: border-color 0.2s;
 }
 
-.achievement-card.unlocked { border-color: rgba(124,106,247,0.4); }
-.achievement-card.locked { opacity: 0.5; }
-.achievement-card.unlocked:hover { border-color: #7c6af7; }
+.achievement-card.unlocked { border-color: var(--purple-border); }
+.achievement-card.locked { border-style: dashed; }
+.achievement-card.locked .achievement-icon { filter: grayscale(1); opacity: 0.6; }
+.achievement-card.unlocked:hover { border-color: var(--purple); }
 
 .achievement-icon { font-size: 28px; flex-shrink: 0; }
 .achievement-info { flex: 1; min-width: 0; }
-.achievement-title { font-size: 14px; font-weight: 700; color: white; margin: 0 0 2px; }
-.achievement-desc { font-size: 12px; color: #55556a; margin: 0 0 2px; }
-.achievement-date { font-size: 11px; color: #7c6af7; margin: 0; }
+.achievement-title { font-size: 14px; font-weight: 700; color: var(--text); margin: 0 0 2px; }
+.achievement-desc { font-size: 12px; color: var(--text-2); margin: 0 0 2px; }
+.achievement-date { font-size: 12px; color: var(--purple-2); margin: 0; }
 
-.achievement-check { color: #34d399; font-size: 16px; font-weight: 700; flex-shrink: 0; }
+.achievement-check { color: var(--green); font-size: 16px; font-weight: 700; flex-shrink: 0; }
 .achievement-lock { font-size: 14px; flex-shrink: 0; }
 
 /* ─── LEADERBOARD ───────────────────────────────────────────── */
@@ -196,9 +197,9 @@
 }
 
 .leaderboard-row {
-  background: #111118;
-  border: 1px solid #2a2a35;
-  border-radius: 12px;
+  background: var(--bg-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
   padding: 16px 20px;
   display: flex;
   align-items: center;
@@ -217,12 +218,52 @@
   text-align: center;
   flex-shrink: 0;
   font-weight: 700;
-  color: #55556a;
+  color: var(--text-2);
 }
 
 .rank-1, .rank-2, .rank-3 { font-size: 24px; }
 
-.leaderboard-info { flex: 1; }
-.leaderboard-name { font-size: 15px; font-weight: 600; color: white; margin: 0 0 2px; }
-.leaderboard-level { font-size: 12px; color: #55556a; margin: 0; }
-.leaderboard-xp { font-size: 15px; font-weight: 700; color: #c084fc; flex-shrink: 0; }
+.leaderboard-info { flex: 1; min-width: 0; }
+.leaderboard-name { font-size: 15px; font-weight: 600; color: var(--text); margin: 0 0 2px; }
+.leaderboard-level { font-size: 12px; color: var(--text-2); margin: 0; }
+.leaderboard-xp { font-size: 15px; font-weight: 700; color: var(--purple-2); flex-shrink: 0; }
+
+/* ─── MOTION ────────────────────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  .xp-popup { animation: xpFade 2.5s ease-out forwards; }
+  .achievement-popup { animation: xpFade 4s ease-out forwards; }
+  .level-progress-fill { transition: none; }
+}
+
+@keyframes xpFade {
+  0%   { opacity: 0; }
+  15%  { opacity: 1; }
+  80%  { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+/* ─── MOBILE ────────────────────────────────────────────────── */
+@media (max-width: 600px) {
+  .xp-popup {
+    right: 16px;
+    left: 16px;
+    bottom: calc(80px + env(safe-area-inset-bottom, 0px));
+    text-align: center;
+  }
+
+  .achievement-popup {
+    right: 16px;
+    left: 16px;
+    bottom: calc(136px + env(safe-area-inset-bottom, 0px));
+    min-width: 0;
+  }
+
+  .level-card { padding: 18px; gap: 16px; }
+  .level-card-left { width: 100%; }
+  .level-card-right { min-width: 0; width: 100%; }
+  .level-streak { margin-left: 0; flex-direction: row; gap: 10px; }
+
+  .progress-tab { min-height: 44px; padding: 10px 8px; font-size: 13px; }
+  .achievements-grid { grid-template-columns: 1fr; }
+  .leaderboard-row { padding: 14px; gap: 12px; }
+}
