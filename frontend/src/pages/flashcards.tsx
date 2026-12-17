@@ -79,14 +79,17 @@ export default function Flashcards() {
   const [genCount, setGenCount] = useState(20);
   const [genFile, setGenFile] = useState<File | null>(null);
   const [genError, setGenError] = useState("");
+  const [genSource, setGenSource] = useState("");
 
   useEffect(() => { if (user) fetchCards(); }, [user]);
 
   
   // Arrived from the Dashboard's "Make flashcards" button: open the generate form prefilled
   useEffect(() => {
-    const topic = (location.state as { topic?: string } | null)?.topic;
+    const st = location.state as { topic?: string; content?: string } | null;
+    const topic = st?.topic;
     if (!topic) return;
+    setGenSource((st?.content ?? "").slice(0, 3000));
     setGenTopic(topic.slice(0, 200));
     setGenDeck(topic.slice(0, 40));
     setView("generate");
@@ -127,7 +130,7 @@ export default function Flashcards() {
 
     try {
       const formData = new FormData();
-      formData.append("query", `Generate exactly ${genCount} flashcards about: ${genTopic}. 
+      formData.append("query", `Generate exactly ${genCount} flashcards about: ${genTopic}.${genSource ? `\n\nBase the cards only on this material:\n${genSource}` : ""} 
 
 Return ONLY a JSON array with no other text, no markdown, no explanation. Format:
 [{"front": "Question here?", "back": "Answer here"}, ...]
@@ -209,7 +212,7 @@ Make the questions clear and the answers concise (1-3 sentences max). Cover diff
       void awardXP("search").catch(console.error);
       await fetchCards();
       setView("decks");
-      setGenTopic(""); setGenDeck(""); setGenFile(null);
+      setGenTopic(""); setGenDeck(""); setGenFile(null); setGenSource("");
     } catch {
       setGenError("Something went wrong. Please try again.");
     } finally {
@@ -333,6 +336,7 @@ Make the questions clear and the answers concise (1-3 sentences max). Cover diff
           <p className="fc-generate-sub">Enter a topic or upload a PDF and AI will create flashcards for you.</p>
 
           {genError && <p className="fc-error">⚠️ {genError}</p>}
+          {genSource && <p className="fc-generate-sub">Cards will be based on the summary and key notes from your document.</p>}
 
           <div className="fc-form">
             <div className="fc-field">
@@ -341,7 +345,7 @@ Make the questions clear and the answers concise (1-3 sentences max). Cover diff
                 className="fc-input"
                 placeholder="e.g. Photosynthesis, World War II, Newton's Laws…"
                 value={genTopic}
-                onChange={e => setGenTopic(e.target.value)}
+                onChange={e => { setGenTopic(e.target.value); setGenSource(""); }}
                 autoFocus
               />
             </div>

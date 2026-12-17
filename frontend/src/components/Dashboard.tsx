@@ -162,7 +162,12 @@ export default function Dashboard() {
       toast.info("Ask a question first, then make flashcards from it.");
       return;
     }
-    navigate("/flashcards", { state: { topic: submittedTopic } });
+    // For an uploaded document, also pass the summary and key notes so the cards
+    // are about the content, not just the file name
+    const content = response?.fileName
+      ? [response.summary, ...(response.keyNotes ?? []).map(n => `- ${n}`)].filter(Boolean).join("\n")
+      : "";
+    navigate("/flashcards", { state: { topic: submittedTopic, content } });
   };
   const [savingNote, setSavingNote] = useState(false);
 
