@@ -2,7 +2,7 @@ import { useState, useRef, useEffect } from "react";
 import { useAuth } from "../context/AuthContext";
 import { useLocation } from "react-router-dom";
 import { useChatWidget } from "../context/ChatWidgetContext";
-import MarkdownRenderer from "./MarkdownRenderer";
+import MarkdownRenderer from "./LazyMarkdown";
 import { API } from "../config";
 import "../styles/chatwidget.css";
 import { authorizedFetch } from "../lib/authorizedFetch";

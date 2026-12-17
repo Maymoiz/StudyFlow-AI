@@ -2,7 +2,7 @@ import { useState } from "react";
 import InteractiveQuiz from "./InteractiveQuiz";
 import type { QuizQuestion } from "./InteractiveQuiz";
 import "../styles/studyresponse.css";
-import MarkdownRenderer from "./MarkdownRenderer";
+import MarkdownRenderer from "./LazyMarkdown";
 
 interface Video {
   id: { videoId: string };
