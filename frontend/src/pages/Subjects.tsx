@@ -8,6 +8,7 @@ import {
 } from "firebase/firestore";
 import { db } from "../firebase";
 import "../styles/subjects.css";
+import { useModalA11y } from "../hooks/useModalA11y";
 
 interface Subject {
   id: string;
@@ -49,7 +50,8 @@ export default function Subjects() {
   const [formDesc, setFormDesc] = useState("");
   const [formTopics, setFormTopics] = useState<string[]>([]);
   const [topicInput, setTopicInput] = useState("");
-
+  const formRef = useModalA11y(showForm, () => setShowForm(false));
+  
   useEffect(() => {
     if (user) fetchSubjects();
   }, [user]);
@@ -172,13 +174,22 @@ export default function Subjects() {
       {/* ADD / EDIT MODAL */}
       {showForm && (
         <div className="subjects-modal-backdrop" onClick={() => setShowForm(false)}>
-          <div className="subjects-modal" onClick={e => e.stopPropagation()}>
-            <h2>{editTarget ? "Edit Subject" : "New Subject"}</h2>
+                    <div
+            className="subjects-modal"
+            ref={formRef}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="subjects-form-title"
+            tabIndex={-1}
+            onClick={e => e.stopPropagation()}
+          >
+            <h2 id="subjects-form-title">{editTarget ? "Edit Subject" : "New Subject"}</h2>
 
-            {formError && <p className="subjects-form-error">⚠️ {formError}</p>}
+            {formError && <p className="subjects-form-error" role="alert">⚠️ {formError}</p>}
 
-            <label className="form-label">Name</label>
+            <label className="form-label" htmlFor="subject-name">Name</label>
             <input
+              id="subject-name"
               className="form-input"
               placeholder="e.g. Biology"
               value={formName}
@@ -186,8 +197,9 @@ export default function Subjects() {
               autoFocus
             />
 
-            <label className="form-label">Description (optional)</label>
+            <label className="form-label" htmlFor="subject-desc">Description (optional)</label>
             <input
+              id="subject-desc"
               className="form-input"
               placeholder="Short description"
               value={formDesc}
@@ -197,7 +209,7 @@ export default function Subjects() {
             <label className="form-label">Icon</label>
             <div className="icon-grid">
               {ICON_OPTIONS.map(ic => (
-                <button key={ic} className={`icon-btn ${formIcon === ic ? "selected" : ""}`} onClick={() => setFormIcon(ic)}>
+                <button key={ic} type="button" aria-label={`Icon ${ic}`} aria-pressed={formIcon === ic} className={`icon-btn ${formIcon === ic ? "selected" : ""}`} onClick={() => setFormIcon(ic)}>
                   {ic}
                 </button>
               ))}
@@ -208,6 +220,9 @@ export default function Subjects() {
               {COLOR_OPTIONS.map(c => (
                 <button
                   key={c}
+                  type="button"
+                  aria-label={`Colour ${c}`}
+                  aria-pressed={formColor === c}
                   className={`color-btn ${formColor === c ? "selected" : ""}`}
                   style={{ background: c }}
                   onClick={() => setFormColor(c)}
@@ -215,9 +230,10 @@ export default function Subjects() {
               ))}
             </div>
 
-            <label className="form-label">Topics</label>
+            <label className="form-label" htmlFor="subject-topic">Topics</label>
             <div className="topic-input-row">
               <input
+                id="subject-topic"
                 className="form-input"
                 placeholder="Add a topic and press Enter…"
                 value={topicInput}
@@ -231,7 +247,7 @@ export default function Subjects() {
                 {formTopics.map(t => (
                   <span key={t} className="topic-chip">
                     {t}
-                    <button onClick={() => removeTopic(t)}>✕</button>
+                    <button type="button" onClick={() => removeTopic(t)} aria-label={`Remove topic ${t}`}>✕</button>
                   </span>
                 ))}
               </div>
