@@ -10,7 +10,7 @@
   --border-2:  #35353f;
   --text:      #e2e2ea;
   --text-2:    #a09096;
-  --text-3:    #6a5562;
+  --text-3:    #8a8a9c;
   --purple:    #7c6af7;
   --purple-2:  #c084fc;
   --purple-bg: rgba(124, 106, 247, 0.12);
@@ -18,7 +18,13 @@
   --green:     #34d399;
   --red:       #f87171;
   --grad:      linear-gradient(135deg, hsl(302, 90%, 69%), hsl(275, 95%, 75%));
-  --grad-h:    linear-gradient(135deg, #9580ff, #d4a0ff);
+  --grad-btn:  linear-gradient(135deg, #6d5ae6, #9b50d8);
+  --grad-brand: linear-gradient(135deg, var(--purple), var(--purple-2));
+  --surface-1: var(--bg-2);
+  --surface-2: var(--bg-3);
+  --surface-3: var(--bg-4);
+  --danger-bg: rgba(248, 113, 113, 0.08);
+  --danger-border: rgba(248, 113, 113, 0.3);
   --radius:    12px;
   --radius-lg: 16px;
   --shadow:    0 4px 24px rgba(0,0,0,0.4);
@@ -27,6 +33,13 @@
 }
 
 html { scroll-behavior: smooth; }
+
+/* Respect the "reduce motion" setting: no smooth scrolling, instant transitions.
+   Animations (spinners, popups) are left alone because some of them carry meaning. */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { transition-duration: 0.01ms !important; }
+}
 
 body {
   margin: 0;

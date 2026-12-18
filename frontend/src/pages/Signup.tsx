@@ -23,6 +23,7 @@ export default function Signup() {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const [googleLoading, setGoogleLoading] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
   const navigate = useNavigate();
 
   async function handleSignup(e: React.FormEvent) {
@@ -96,12 +97,13 @@ export default function Signup() {
       {/* RIGHT PANEL */}
       <div className="auth-right">
         <div className="auth-box">
+          <div className="auth-mobile-brand"><span aria-hidden="true">🎓</span> StudyFlow AI</div>
           <div className="auth-box-header">
             <h2>Create your account</h2>
             <p className="auth-sub">Start learning smarter with StudyFlow</p>
           </div>
 
-          {error && <p className="auth-error">⚠️ {error}</p>}
+          {error && <p className="auth-error" role="alert">⚠️ {error}</p>}
 
           <button className="auth-google-btn" onClick={handleGoogle} disabled={googleLoading || loading}>
             {googleLoading ? <span className="auth-spinner" style={{ borderTopColor: "#4285f4" }} /> : (
@@ -120,9 +122,10 @@ export default function Signup() {
           <div className="auth-divider">or</div>
 
           <form onSubmit={handleSignup} style={{ display: "flex", flexDirection: "column", gap: "16px" }}>
-            <div className="auth-field">
-              <label>Full name</label>
+              <div className="auth-field">
+              <label htmlFor="signup-name">Full name</label>
               <input
+                id="signup-name"
                 type="text"
                 placeholder="Your name"
                 value={name}
@@ -133,8 +136,9 @@ export default function Signup() {
             </div>
 
             <div className="auth-field">
-              <label>Email</label>
+              <label htmlFor="signup-email">Email</label>
               <input
+                id="signup-email"
                 type="email"
                 placeholder="you@example.com"
                 value={email}
@@ -145,15 +149,26 @@ export default function Signup() {
             </div>
 
             <div className="auth-field">
-              <label>Password</label>
-              <input
-                type="password"
-                placeholder="Min. 6 characters"
-                value={password}
-                onChange={e => setPassword(e.target.value)}
-                required
-                autoComplete="new-password"
-              />
+              <label htmlFor="signup-password">Password</label>
+              <div className="auth-pw-wrap">
+                <input
+                  id="signup-password"
+                  type={showPassword ? "text" : "password"}
+                  placeholder="Min. 6 characters"
+                  value={password}
+                  onChange={e => setPassword(e.target.value)}
+                  required
+                  autoComplete="new-password"
+                />
+                <button
+                  type="button"
+                  className="auth-pw-toggle"
+                  onClick={() => setShowPassword(s => !s)}
+                  aria-pressed={showPassword}
+                >
+                  {showPassword ? "Hide" : "Show"}
+                </button>
+              </div>
             </div>
 
             <button type="submit" className="auth-btn" disabled={loading || googleLoading}>
@@ -163,7 +178,7 @@ export default function Signup() {
 
           <p className="auth-switch">
             Already have an account?{" "}
-            <span onClick={() => navigate("/login")}>Sign in</span>
+            <button type="button" onClick={() => navigate("/login")}>Sign in</button>
           </p>
         </div>
       </div>

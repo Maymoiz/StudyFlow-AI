@@ -1,71 +1,40 @@
+import ReactMarkdown from "react-markdown";
+import remarkGfm from "remark-gfm";
+import remarkMath from "remark-math";
+import rehypeSanitize from "rehype-sanitize";
+import rehypeKatex from "rehype-katex";
+import "katex/dist/katex.min.css";
 import "../styles/markdown.css";
 
 interface Props { content: string; }
 
-function parseMarkdown(md: string): string {
-  let html = md
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;");
-
-  // Fenced code blocks
-  html = html.replace(/```(\w*)\n?([\s\S]*?)```/g, (_, lang, code) =>
-    `<pre class="md-code-block"><code class="md-lang-${lang || "text"}">${code.trim()}</code></pre>`
-  );
-
-  // Headings
-  html = html.replace(/^#### (.+)$/gm, "<h4 class='md-h4'>$1</h4>");
-  html = html.replace(/^### (.+)$/gm, "<h3 class='md-h3'>$1</h3>");
-  html = html.replace(/^## (.+)$/gm, "<h2 class='md-h2'>$1</h2>");
-  html = html.replace(/^# (.+)$/gm, "<h1 class='md-h1'>$1</h1>");
-
-  // Answer line  ✅ **Answer: ...**
-  html = html.replace(
-    /^✅ \*\*Answer: (.+?)\*\*$/gm,
-    "<p class='md-answer'>✅ <strong>Answer: $1</strong></p>"
-  );
-
-  // Bold + italic
-  html = html.replace(/\*\*\*(.+?)\*\*\*/g, "<strong><em>$1</em></strong>");
-  html = html.replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
-  html = html.replace(/\*(.+?)\*/g, "<em>$1</em>");
-
-  // Inline code
-  html = html.replace(/`([^`]+)`/g, "<code class='md-inline-code'>$1</code>");
-
-  // HR
-  html = html.replace(/^---$/gm, "<hr class='md-hr' />");
-
-  // Numbered lists — group consecutive items
-  html = html.replace(/((?:^\d+\. .+\n?)+)/gm, (block) => {
-    const items = block.trim().split("\n")
-      .map(l => `<li>${l.replace(/^\d+\. /, "")}</li>`).join("");
-    return `<ol class="md-ol">${items}</ol>`;
-  });
-
-  // Bullet lists — group consecutive items
-  html = html.replace(/((?:^[-*] .+\n?)+)/gm, (block) => {
-    const items = block.trim().split("\n")
-      .map(l => `<li>${l.replace(/^[-*] /, "")}</li>`).join("");
-    return `<ul class="md-ul">${items}</ul>`;
-  });
-
-  // Paragraphs
-  html = html.split("\n").map(line => {
-    const t = line.trim();
-    if (!t) return "";
-    if (/^<(h[1-6]|ul|ol|li|pre|hr|p class)/.test(t)) return t;
-    return `<p class="md-p">${t}</p>`;
-  }).join("\n");
-
-  return html;
-}
-
 export default function MarkdownRenderer({ content }: Props) {
   return (
-    <div
-      className="md-body"
-      dangerouslySetInnerHTML={{ __html: parseMarkdown(content) }}
-    />
+    <div className="md-body">
+      <ReactMarkdown
+        remarkPlugins={[remarkGfm, remarkMath]}
+        rehypePlugins={[rehypeSanitize, rehypeKatex]}
+        components={{
+          h1: ({ children }) => <h1 className="md-h1">{children}</h1>,
+          h2: ({ children }) => <h2 className="md-h2">{children}</h2>,
+          h3: ({ children }) => <h3 className="md-h3">{children}</h3>,
+          h4: ({ children }) => <h4 className="md-h4">{children}</h4>,
+          p: ({ children }) => {
+            const first = Array.isArray(children) ? children[0] : children;
+            const isAnswer = typeof first === "string" && first.startsWith("✅");
+            return <p className={isAnswer ? "md-answer" : "md-p"}>{children}</p>;
+          },
+          ul: ({ children }) => <ul className="md-ul">{children}</ul>,
+          ol: ({ children }) => <ol className="md-ol">{children}</ol>,
+          hr: () => <hr className="md-hr" />,
+          pre: ({ children }) => <pre className="md-code-block">{children}</pre>,
+          a: ({ href, children }) => (
+            <a href={href} target="_blank" rel="noopener noreferrer">{children}</a>
+          ),
+        }}
+      >
+        {content}
+      </ReactMarkdown>
+    </div>
   );
 }

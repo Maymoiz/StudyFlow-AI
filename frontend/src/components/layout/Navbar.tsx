@@ -37,6 +37,7 @@ function Avatar({ user }: { user: any }) {
 
 export default function Navbar() {
   const [open, setOpen] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
   const { user, signOut } = useAuth();
   const { open: openChat } = useChatWidget();
   const navigate = useNavigate();
@@ -55,8 +56,9 @@ export default function Navbar() {
   }, []);
 
   // Close dropdown on route change
-  useEffect(() => { setOpen(false); }, [location.pathname]);
-
+  useEffect(() => { setOpen(false); setMenuOpen(false); }, [location.pathname]);
+  // No navbar on the auth pages
+  if (location.pathname === "/login" || location.pathname === "/signup") return null;
   const handleSignOut = async () => {
     await signOut();
     navigate("/login");
@@ -80,19 +82,38 @@ export default function Navbar() {
       </div>
 
       <div className="sf-right">
-        {navLinks.map(({ to, label }) => (
-          <Link
-            key={to}
-            to={to}
-            className={`sf-link ${location.pathname === to ? "active" : ""}`}
-          >
-            {label}
-          </Link>
-        ))}
-        <button className="sf-link" onClick={openChat}>AI Tutor</button>
+        <div className={`sf-links ${menuOpen ? "open" : ""}`}>
+          {navLinks.map(({ to, label }) => (
+            <Link
+              key={to}
+              to={to}
+              className={`sf-link ${location.pathname === to ? "active" : ""}`}
+            >
+              {label}
+            </Link>
+          ))}
+          {user && (
+            <button className="sf-link" onClick={() => { openChat(); setMenuOpen(false); }}>AI Tutor</button>
+          )}
+        </div>
+
+        <button
+          className="sf-menu-btn"
+          aria-label={menuOpen ? "Close menu" : "Open menu"}
+          aria-expanded={menuOpen}
+          onClick={() => setMenuOpen(m => !m)}
+        >
+          {menuOpen ? "✕" : "☰"}
+        </button>
 
         <div className="sf-avatar-wrapper" ref={dropdownRef}>
-          <button className="sf-avatar-btn" onClick={() => setOpen(o => !o)}>
+          <button
+            className="sf-avatar-btn"
+            onClick={() => setOpen(o => !o)}
+            aria-label="Account menu"
+            aria-haspopup="true"
+            aria-expanded={open}
+          >
             <Avatar user={user} />
           </button>
 
@@ -106,22 +127,22 @@ export default function Navbar() {
                     <p className="sf-dropdown-email">{user.email}</p>
                   </div>
                   <div className="sf-dropdown-divider" />
-                  <span className="sf-dropdown-item" onClick={() => { navigate("/profile"); setOpen(false); }}>
+                  <button type="button" className="sf-dropdown-item" onClick={() => { navigate("/profile"); setOpen(false); }}>
                     👤 Profile
-                  </span>
+                  </button>
                   <div className="sf-dropdown-divider" />
-                  <span className="sf-dropdown-item sf-dropdown-signout" onClick={handleSignOut}>
+                  <button type="button" className="sf-dropdown-item sf-dropdown-signout" onClick={handleSignOut}>
                     🚪 Sign out
-                  </span>
+                  </button>
                 </>
               ) : (
                 <>
-                  <span className="sf-dropdown-item" onClick={() => { navigate("/login"); setOpen(false); }}>
+                  <button type="button" className="sf-dropdown-item" onClick={() => { navigate("/login"); setOpen(false); }}>
                     Login
-                  </span>
-                  <span className="sf-dropdown-item" onClick={() => { navigate("/signup"); setOpen(false); }}>
+                  </button>
+                  <button type="button" className="sf-dropdown-item" onClick={() => { navigate("/signup"); setOpen(false); }}>
                     Sign Up
-                  </span>
+                  </button>
                 </>
               )}
             </div>

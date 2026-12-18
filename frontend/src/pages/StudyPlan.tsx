@@ -8,6 +8,7 @@ import {
 import { db } from "../firebase";
 import "../styles/studyplan.css";
 import { authorizedFetch } from "../lib/authorizedFetch";
+import { localDate } from "../lib/dates";
 
 interface PlanTask {
   time: string;
@@ -206,7 +207,7 @@ Create a complete ${days}-day study plan with ${hoursPerDay} hours of study per 
                         type="date"
                         value={examDate}
                         onChange={e => setExamDate(e.target.value)}
-                        min={new Date().toISOString().slice(0, 10)}
+                        min={localDate()}
                       />
                     </div>
                     <div className="sp-field">

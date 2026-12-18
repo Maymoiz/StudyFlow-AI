@@ -7,6 +7,7 @@ import {
 import { db } from "../firebase";
 import { useGamification } from "../hooks/useGamification";
 import "../styles/notes.css";
+import { useToast } from "../context/ToastContext";
 
 interface Note {
   id: string;
@@ -31,6 +32,7 @@ type SortMode = "newest" | "oldest" | "az";
 export default function Notes() {
   const { user } = useAuth();
   const { awardXP } = useGamification();
+    const toast = useToast();
 
   const [notes, setNotes] = useState<Note[]>([]);
   const [loading, setLoading] = useState(true);
@@ -96,27 +98,39 @@ export default function Notes() {
           userId: user.uid, title: title.trim(), content: content.trim(),
           subject, tags, pinned, createdAt: serverTimestamp(),
         });
-        await awardXP("note");
+        void awardXP("note").catch(console.error);
       }
       setShowForm(false);
       await fetchNotes();
     } catch (e) {
-      console.error("Save note error:", e);
+            console.error("Save note error:", e);
+      toast.error("Couldn't save the note. Please try again.");;
     } finally {
       setSaving(false);
     }
   };
 
-  const handleDelete = async (id: string) => {
-    await deleteDoc(doc(db, "notes", id));
-    setActiveNote(null);
-    await fetchNotes();
+    const handleDelete = async (id: string) => {
+    if (!window.confirm("Delete this note? This can't be undone.")) return;
+    try {
+      await deleteDoc(doc(db, "notes", id));
+      setActiveNote(null);
+      await fetchNotes();
+    } catch (e) {
+      console.error("Delete note error:", e);
+      toast.error("Couldn't delete the note. Please try again.");
+    }
   };
 
-  const handlePin = async (note: Note, e: React.MouseEvent) => {
+    const handlePin = async (note: Note, e: React.MouseEvent) => {
     e.stopPropagation();
-    await updateDoc(doc(db, "notes", note.id), { pinned: !note.pinned });
-    await fetchNotes();
+    try {
+      await updateDoc(doc(db, "notes", note.id), { pinned: !note.pinned });
+      await fetchNotes();
+    } catch (err) {
+      console.error("Pin note error:", err);
+      toast.error("Couldn't update the note. Please try again.");
+    }
   };
 
   const addTag = () => {

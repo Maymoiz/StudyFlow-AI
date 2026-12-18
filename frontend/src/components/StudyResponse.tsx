@@ -2,6 +2,7 @@ import { useState } from "react";
 import InteractiveQuiz from "./InteractiveQuiz";
 import type { QuizQuestion } from "./InteractiveQuiz";
 import "../styles/studyresponse.css";
+import MarkdownRenderer from "./LazyMarkdown";
 
 interface Video {
   id: { videoId: string };
@@ -29,12 +30,15 @@ interface Props {
   onSaveNote?: () => void;
   copied?: boolean;
   savingNote?: boolean;
+    onMakeFlashcards?: () => void;
 }
 
-export default function StudyResponse({ data, onCopy, onSaveNote, copied, savingNote }: Props) {
+export default function StudyResponse({ data, onCopy, onSaveNote, onMakeFlashcards, copied, savingNote }: Props) {
   const [showVideos, setShowVideos] = useState(false);
-  const [showQuiz, setShowQuiz] = useState(false);
-
+  // Drop malformed questions so one bad item from the AI can't crash the page
+  const quiz = (data.quiz ?? []).filter(
+    q => q && typeof q.question === "string" && q.options && typeof q.options === "object" && Object.keys(q.options).length >= 2
+  );
   return (
     <div className="study-response">
       {data.fileName && (
@@ -67,15 +71,11 @@ export default function StudyResponse({ data, onCopy, onSaveNote, copied, saving
           <span className="study-card-badge">🤖 AI Answer</span>
           <div className="study-card-actions">
             {onCopy && <button className="study-action-btn" onClick={onCopy}>{copied ? "✓ Copied" : "Copy"}</button>}
-            {onSaveNote && (
-              <button className="study-action-btn" onClick={onSaveNote} disabled={savingNote}>
-                {savingNote ? "Saving…" : "📝 Save Note"}
-              </button>
-            )}
+           
           </div>
         </div>
 
-        <div className="study-card-body">
+                <div className="study-card-body">
           {data.overview && (
             <section className="study-section">
               <h2 className="study-h2">📄 Document Overview</h2>
@@ -83,28 +83,52 @@ export default function StudyResponse({ data, onCopy, onSaveNote, copied, saving
             </section>
           )}
 
-          <section className="study-section">
-            <h2 className="study-h2">📖 Explanation</h2>
-            {data.explanation.split("\n\n").filter(Boolean).map((para, i) => (
-              <p key={i} className="study-p">{para}</p>
-            ))}
-          </section>
-
-          <section className="study-section">
-            <h2 className="study-h2">📝 Summary</h2>
-            <p className="study-p">{data.summary}</p>
-          </section>
+          {data.summary && (
+            <section className="study-section">
+              <h2 className="study-h2">📝 Summary</h2>
+              <MarkdownRenderer content={data.summary} />
+            </section>
+          )}
 
           {data.keyNotes?.length > 0 && (
             <section className="study-section">
               <h2 className="study-h2">🔑 Key Notes</h2>
-              <ul className="study-ul">
-                {data.keyNotes.map((note, i) => <li key={i}>{note}</li>)}
-              </ul>
+              <MarkdownRenderer content={data.keyNotes.map(n => `- ${n}`).join("\n")} />
+            </section>
+          )}
+
+          {data.explanation && (
+            <section className="study-section">
+              <h2 className="study-h2">📖 Explanation</h2>
+              <MarkdownRenderer content={data.explanation} />
             </section>
           )}
         </div>
       </div>
+
+      {/* ACTIONS (what to do next with this answer) */}
+      {(onSaveNote || onMakeFlashcards) && (
+        <div className="study-actions">
+          {onSaveNote && (
+            <button className="study-action-primary" onClick={onSaveNote} disabled={savingNote}>
+              {savingNote ? "Saving…" : "📝 Save to Notes"}
+            </button>
+          )}
+          {onMakeFlashcards && (
+            <button className="study-action-primary" onClick={onMakeFlashcards}>
+              🃏 Make flashcards
+            </button>
+          )}
+        </div>
+      )}
+      
+            {/* QUIZ (always visible, right under the answer) */}
+      {quiz.length > 0 && (
+        <div className="study-quiz-section">
+          <h2 className="study-h2">❓ Test yourself ({quiz.length} questions)</h2>
+          <InteractiveQuiz questions={quiz} />
+        </div>
+      )}
 
       {/* OPTIONAL VIDEOS TOGGLE */}
       {data.videos && data.videos.length > 0 && (
@@ -132,16 +156,7 @@ export default function StudyResponse({ data, onCopy, onSaveNote, copied, saving
         </div>
       )}
 
-      {/* OPTIONAL QUIZ TOGGLE */}
-      {data.quiz && data.quiz.length > 0 && (
-        <div className="study-toggle-section">
-          <button className="study-toggle-btn" onClick={() => setShowQuiz(v => !v)}>
-            <span>❓ Quiz ({data.quiz.length} questions)</span>
-            <span className={`study-chevron ${showQuiz ? "open" : ""}`}>▾</span>
-          </button>
-          {showQuiz && <InteractiveQuiz questions={data.quiz} />}
-        </div>
-      )}
+    
     </div>
   );
 }
