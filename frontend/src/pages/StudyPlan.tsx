@@ -9,6 +9,7 @@ import { db } from "../firebase";
 import "../styles/studyplan.css";
 import { authorizedFetch } from "../lib/authorizedFetch";
 import { localDate } from "../lib/dates";
+import { useModalA11y } from "../hooks/useModalA11y";
 
 interface PlanTask {
   time: string;
@@ -66,6 +67,7 @@ export default function StudyPlan() {
   const [hoursPerDay, setHoursPerDay] = useState(3);
   const [currentLevel, setCurrentLevel] = useState("beginner");
   const [extraContext, setExtraContext] = useState("");
+  const formRef = useModalA11y(showForm, () => { if (!generating) setShowForm(false); });
 
   useEffect(() => { if (user) fetchPlans(); }, [user]);
 
@@ -164,33 +166,42 @@ Create a complete ${days}-day study plan with ${hoursPerDay} hours of study per 
       {/* GENERATE FORM */}
       {showForm && (
         <div className="sp-modal-backdrop" onClick={() => !generating && setShowForm(false)}>
-          <div className="sp-modal" onClick={e => e.stopPropagation()}>
+          <div
+            className="sp-modal"
+            ref={formRef}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="sp-form-title"
+            tabIndex={-1}
+            onClick={e => e.stopPropagation()}
+          >
             <div className="sp-modal-header">
-              <h2>Create Study Plan</h2>
-              {!generating && <button className="sp-close-btn" onClick={() => setShowForm(false)}>✕</button>}
+              <h2 id="sp-form-title">Create Study Plan</h2>
+              {!generating && <button className="sp-close-btn" onClick={() => setShowForm(false)} aria-label="Close">✕</button>}
             </div>
 
             {generating ? (
-              <div className="sp-generating">
+              <div className="sp-generating" role="status" aria-live="polite">
                 <div className="sp-gen-spinner" />
                 <p className="sp-gen-msg">{loadingMsg}</p>
                 <p className="sp-gen-sub">This takes about 15 seconds…</p>
               </div>
             ) : (
               <>
-                {error && <p className="sp-error">⚠️ {error}</p>}
+                {error && <p className="sp-error" role="alert">⚠️ {error}</p>}
 
                 <div className="sp-form">
                   <div className="sp-field">
-                    <label>Subject</label>
-                    <select className="sp-input sp-select" value={subject} onChange={e => setSubject(e.target.value)}>
+                    <label htmlFor="sp-subject">Subject</label>
+                    <select id="sp-subject" className="sp-input sp-select" value={subject} onChange={e => setSubject(e.target.value)}>
                       {SUBJECTS.map(s => <option key={s}>{s}</option>)}
                     </select>
                   </div>
 
                   <div className="sp-field">
-                    <label>What's your goal?</label>
+                    <label htmlFor="sp-goal">What's your goal?</label>
                     <input
+                      id="sp-goal"
                       className="sp-input"
                       placeholder="e.g. Prepare for my Grade 12 Maths final exam covering calculus and algebra"
                       value={goal}
@@ -201,8 +212,9 @@ Create a complete ${days}-day study plan with ${hoursPerDay} hours of study per 
 
                   <div className="sp-field-row">
                     <div className="sp-field">
-                      <label>Exam / deadline date (optional)</label>
+                      <label htmlFor="sp-exam">Exam / deadline date (optional)</label>
                       <input
+                        id="sp-exam"
                         className="sp-input"
                         type="date"
                         value={examDate}
@@ -211,8 +223,9 @@ Create a complete ${days}-day study plan with ${hoursPerDay} hours of study per 
                       />
                     </div>
                     <div className="sp-field">
-                      <label>Hours per day: <strong>{hoursPerDay}h</strong></label>
+                      <label htmlFor="sp-hours">Hours per day: <strong>{hoursPerDay}h</strong></label>
                       <input
+                        id="sp-hours"
                         type="range" min={1} max={10} step={0.5}
                         value={hoursPerDay}
                         onChange={e => setHoursPerDay(Number(e.target.value))}
@@ -227,6 +240,8 @@ Create a complete ${days}-day study plan with ${hoursPerDay} hours of study per 
                       {["beginner", "intermediate", "advanced"].map(l => (
                         <button
                           key={l}
+                          type="button"
+                          aria-pressed={currentLevel === l}
                           className={`sp-level-pill ${currentLevel === l ? "active" : ""}`}
                           onClick={() => setCurrentLevel(l)}
                         >
@@ -237,8 +252,9 @@ Create a complete ${days}-day study plan with ${hoursPerDay} hours of study per 
                   </div>
 
                   <div className="sp-field">
-                    <label>Additional context (optional)</label>
+                    <label htmlFor="sp-context">Additional context (optional)</label>
                     <textarea
+                      id="sp-context"
                       className="sp-input sp-textarea"
                       placeholder="e.g. I'm weak on integration, strong on algebra. I study best in the morning."
                       value={extraContext}
@@ -373,7 +389,7 @@ Create a complete ${days}-day study plan with ${hoursPerDay} hours of study per 
                 <div key={plan.id} className="sp-plan-card" onClick={() => { setActivePlan(plan); setActiveDay(0); }}>
                   <div className="sp-plan-card-top">
                     <span className="sp-plan-badge">{(plan as any).subject || "Study"}</span>
-                    <button className="sp-plan-delete" onClick={e => { e.stopPropagation(); deletePlan(plan.id!); }}>✕</button>
+                    <button className="sp-plan-delete" aria-label="Delete plan" onClick={e => { e.stopPropagation(); deletePlan(plan.id!); }}>✕</button>
                   </div>
                   <h3>{plan.title}</h3>
                   <p className="sp-plan-summary">{plan.summary}</p>
