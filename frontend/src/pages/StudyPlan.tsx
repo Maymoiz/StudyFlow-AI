@@ -58,10 +58,10 @@ export default function StudyPlan() {
   const [generating, setGenerating] = useState(false);
   const [showForm, setShowForm] = useState(false);
   const [error, setError] = useState("");
-  const [loadingMsg, setLoadingMsg] = useState("");
+  
 
   // Form fields
-  const [subject, setSubject] = useState("Math");
+  const [subject, setSubject] = useState("");
   const [goal, setGoal] = useState("");
   const [examDate, setExamDate] = useState("");
   const [hoursPerDay, setHoursPerDay] = useState(3);
@@ -95,15 +95,10 @@ export default function StudyPlan() {
     setError("");
     setGenerating(true);
 
-    const msgs = ["Analyzing your goals…", "Building your schedule…", "Optimizing study blocks…", "Finalizing your plan…"];
-    let i = 0;
-    setLoadingMsg(msgs[0]);
-    const interval = setInterval(() => { i = (i + 1) % msgs.length; setLoadingMsg(msgs[i]); }, 2000);
-
+    
     const days = daysUntil(examDate);
     const prompt = `
-Subject: ${subject}
-Goal: ${goal}
+${subject.trim() ? `Subject: ${subject.trim()}\n` : ""}Goal: ${goal}
 Current level: ${currentLevel}
 Available study time: ${hoursPerDay} hours per day
 Number of days: ${days}${examDate ? `\nExam/deadline date: ${examDate}` : ""}
@@ -129,12 +124,12 @@ Create a complete ${days}-day study plan with ${hoursPerDay} hours of study per 
       const docRef = await addDoc(collection(db, "studyPlans"), {
         userId: user.uid,
         ...data,
-        subject,
+        subject: subject.trim() || "Study",
         examDate: examDate || null,
         createdAt: serverTimestamp(),
       });
 
-      const saved: StudyPlan = { id: docRef.id, ...data };
+            const saved = { id: docRef.id, ...data, subject: subject.trim() || "Study" } as StudyPlan;
       setPlans(prev => [saved, ...prev]);
       setActivePlan(saved);
       setActiveDay(0);
@@ -142,7 +137,6 @@ Create a complete ${days}-day study plan with ${hoursPerDay} hours of study per 
     } catch (e) {
       setError("Something went wrong. Please try again.");
     } finally {
-      clearInterval(interval);
       setGenerating(false);
     }
   };
@@ -183,7 +177,7 @@ Create a complete ${days}-day study plan with ${hoursPerDay} hours of study per 
             {generating ? (
               <div className="sp-generating" role="status" aria-live="polite">
                 <div className="sp-gen-spinner" />
-                <p className="sp-gen-msg">{loadingMsg}</p>
+                <p className="sp-gen-msg">Working on it…</p>
                 <p className="sp-gen-sub">This takes about 15 seconds…</p>
               </div>
             ) : (
@@ -192,10 +186,19 @@ Create a complete ${days}-day study plan with ${hoursPerDay} hours of study per 
 
                 <div className="sp-form">
                   <div className="sp-field">
-                    <label htmlFor="sp-subject">Subject</label>
-                    <select id="sp-subject" className="sp-input sp-select" value={subject} onChange={e => setSubject(e.target.value)}>
-                      {SUBJECTS.map(s => <option key={s}>{s}</option>)}
-                    </select>
+                    <label htmlFor="sp-subject">Subject (optional)</label>
+                    <input
+                      id="sp-subject"
+                      className="sp-input"
+                      list="sp-subject-options"
+                      placeholder="Pick one or type your own, e.g. Law, Accounting"
+                      maxLength={60}
+                      value={subject}
+                      onChange={e => setSubject(e.target.value)}
+                    />
+                    <datalist id="sp-subject-options">
+                      {SUBJECTS.map(s => <option key={s} value={s} />)}
+                    </datalist>
                   </div>
 
                   <div className="sp-field">
