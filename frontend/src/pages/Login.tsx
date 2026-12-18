@@ -1,5 +1,12 @@
 import { useState } from "react";
-import { signInWithEmailAndPassword, GoogleAuthProvider, signInWithPopup } from "firebase/auth";
+import {
+  signInWithEmailAndPassword,
+  GoogleAuthProvider,
+  signInWithPopup,
+  setPersistence,
+  browserLocalPersistence,
+  browserSessionPersistence,
+} from "firebase/auth";
 import { auth } from "../firebase";
 import { useNavigate } from "react-router-dom";
 import { API } from "../config";
@@ -40,6 +47,7 @@ export default function Login() {
   const [loading, setLoading] = useState(false);
   const [googleLoading, setGoogleLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
+    const [publicComputer, setPublicComputer] = useState(false);
   const navigate = useNavigate();
 
   async function handleLogin(e: React.FormEvent) {
@@ -47,6 +55,7 @@ export default function Login() {
     setError("");
     setLoading(true);
     try {
+            await setPersistence(auth, publicComputer ? browserSessionPersistence : browserLocalPersistence);
       const { user } = await signInWithEmailAndPassword(auth, email, password);
       await syncUser(user);
       navigate("/");
@@ -62,6 +71,7 @@ export default function Login() {
     setGoogleLoading(true);
     try {
       const provider = new GoogleAuthProvider();
+            await setPersistence(auth, publicComputer ? browserSessionPersistence : browserLocalPersistence);
       const { user } = await signInWithPopup(auth, provider);
       await syncUser(user);
       navigate("/");
@@ -106,7 +116,15 @@ export default function Login() {
           </div>
 
           {error && <p className="auth-error" role="alert">⚠️ {error}</p>}
-
+          <label className="auth-public-check">
+            <input
+              type="checkbox"
+              checked={publicComputer}
+              onChange={e => setPublicComputer(e.target.checked)}
+            />
+            <span>This is a public computer. Sign me out when I close the browser.</span>
+          </label>
+          
           <button className="auth-google-btn" onClick={handleGoogle} disabled={googleLoading || loading}>
             {googleLoading ? <span className="auth-spinner" style={{ borderTopColor: "#4285f4" }} /> : (
               <>
