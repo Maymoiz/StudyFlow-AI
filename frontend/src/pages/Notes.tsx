@@ -8,6 +8,7 @@ import { db } from "../firebase";
 import { useGamification } from "../hooks/useGamification";
 import "../styles/notes.css";
 import { useToast } from "../context/ToastContext";
+import { useModalA11y } from "../hooks/useModalA11y";
 
 interface Note {
   id: string;
@@ -51,7 +52,8 @@ export default function Notes() {
   const [tagInput, setTagInput] = useState("");
   const [tags, setTags] = useState<string[]>([]);
   const [pinned, setPinned] = useState(false);
-
+  const formRef = useModalA11y(showForm, () => setShowForm(false));
+  const viewRef = useModalA11y(!!activeNote && !showForm, () => setActiveNote(null));
   useEffect(() => { if (user) fetchNotes(); }, [user]);
 
   const fetchNotes = async () => {
@@ -243,14 +245,22 @@ export default function Notes() {
       {/* ADD/EDIT MODAL */}
       {showForm && (
         <div className="notes-modal-backdrop" onClick={() => setShowForm(false)}>
-          <div className="notes-modal" onClick={e => e.stopPropagation()}>
+          <div
+            className="notes-modal"
+            ref={formRef}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="notes-form-title"
+            tabIndex={-1}
+            onClick={e => e.stopPropagation()}
+          >
             <div className="notes-modal-header">
-              <h2>{editTarget ? "Edit Note" : "New Note"}</h2>
-              <button className="notes-close-btn" onClick={() => setShowForm(false)}>✕</button>
+              <h2 id="notes-form-title">{editTarget ? "Edit Note" : "New Note"}</h2>
+              <button className="notes-close-btn" onClick={() => setShowForm(false)} aria-label="Close">✕</button>
             </div>
 
-            <input className="notes-input" placeholder="Title" value={title} onChange={e => setTitle(e.target.value)} autoFocus />
-            <select className="notes-select" value={subject} onChange={e => setSubject(e.target.value)}>
+         <input className="notes-input" placeholder="Title" aria-label="Title" value={title} onChange={e => setTitle(e.target.value)} autoFocus />
+<select className="notes-select" aria-label="Subject" value={subject} onChange={e => setSubject(e.target.value)}>
               {SUBJECTS.map(s => <option key={s}>{s}</option>)}
             </select>
             <textarea
@@ -275,7 +285,7 @@ export default function Notes() {
             {tags.length > 0 && (
               <div className="notes-tags">
                 {tags.map(t => (
-                  <span key={t} className="note-tag">#{t}<button onClick={() => setTags(tags.filter(x => x !== t))}>✕</button></span>
+                  <span key={t} className="note-tag">#{t}<button onClick={() => setTags(tags.filter(x => x !== t))} aria-label={`Remove tag ${t}`}>✕</button></span>
                 ))}
               </div>
             )}
@@ -301,17 +311,25 @@ export default function Notes() {
       {/* VIEW MODAL */}
       {activeNote && !showForm && (
         <div className="notes-modal-backdrop" onClick={() => setActiveNote(null)}>
-          <div className="notes-modal notes-view" onClick={e => e.stopPropagation()}>
+          <div
+            className="notes-modal notes-view"
+            ref={viewRef}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="notes-view-title"
+            tabIndex={-1}
+            onClick={e => e.stopPropagation()}
+          >
             <div className="notes-view-header">
               <span className="note-subject-tag" style={{ background: `${SUBJECT_COLORS[activeNote.subject]}22`, color: SUBJECT_COLORS[activeNote.subject], borderColor: `${SUBJECT_COLORS[activeNote.subject]}44` }}>
                 {activeNote.subject}
               </span>
               <div className="notes-view-actions">
                 <button className="notes-view-edit-btn" onClick={() => openEditForm(activeNote)}>✏️ Edit</button>
-                <button className="notes-close-btn" onClick={() => setActiveNote(null)}>✕</button>
+                <button className="notes-close-btn" onClick={() => setActiveNote(null)} aria-label="Close">✕</button>
               </div>
             </div>
-            <h2>{activeNote.pinned ? "📌 " : ""}{activeNote.title}</h2>
+            <h2 id="notes-view-title">{activeNote.pinned ? "📌 " : ""}{activeNote.title}</h2>
             <p className="notes-view-date">
               {activeNote.createdAt?.seconds
                 ? new Date(activeNote.createdAt.seconds * 1000).toLocaleDateString("en-ZA", { year: "numeric", month: "long", day: "numeric" })
@@ -338,8 +356,8 @@ function NoteCard({ note, onClick, onDelete, onPin }: {
       <div className="note-card-top">
         <span className="note-subject-tag" style={{ background: `${color}22`, color, borderColor: `${color}44` }}>{note.subject}</span>
         <div className="note-card-actions">
-          <button className={`note-pin-btn ${note.pinned ? "pinned" : ""}`} onClick={e => onPin(note, e)} title={note.pinned ? "Unpin" : "Pin"}>📌</button>
-          <button className="note-delete-x" onClick={e => { e.stopPropagation(); onDelete(note.id); }}>✕</button>
+          <button className={`note-pin-btn ${note.pinned ? "pinned" : ""}`} onClick={e => onPin(note, e)} title={note.pinned ? "Unpin" : "Pin"} aria-label={note.pinned ? "Unpin note" : "Pin note"}>📌</button>
+          <button className="note-delete-x" aria-label="Delete note" onClick={e => { e.stopPropagation(); onDelete(note.id); }}>✕</button>
         </div>
       </div>
       <h3 className="note-card-title">{note.title}</h3>
