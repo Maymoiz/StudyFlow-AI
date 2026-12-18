@@ -265,6 +265,7 @@ export default function Notes() {
             </select>
             <textarea
               className="notes-textarea"
+              aria-label="Note text"
               placeholder="Write your notes here…"
               value={content}
               onChange={e => setContent(e.target.value)}
@@ -274,6 +275,7 @@ export default function Notes() {
             <div className="notes-tag-row">
               <input
                 className="notes-input"
+                aria-label="Add tag"
                 placeholder="Add tag and press Enter…"
                 value={tagInput}
                 onChange={e => setTagInput(e.target.value)}
@@ -352,7 +354,18 @@ function NoteCard({ note, onClick, onDelete, onPin }: {
 }) {
   const color = SUBJECT_COLORS[note.subject] || "#888";
   return (
-    <div className="note-card" onClick={onClick} style={{ "--note-color": color } as React.CSSProperties}>
+    <div
+      className="note-card"
+      role="button"
+      tabIndex={0}
+      aria-label={`Open note: ${note.title}`}
+      onClick={onClick}
+      onKeyDown={e => {
+        if (e.target !== e.currentTarget) return; // ignore keys pressed on the Pin and Delete buttons
+        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onClick(); }
+      }}
+      style={{ "--note-color": color } as React.CSSProperties}
+    >
       <div className="note-card-top">
         <span className="note-subject-tag" style={{ background: `${color}22`, color, borderColor: `${color}44` }}>{note.subject}</span>
         <div className="note-card-actions">

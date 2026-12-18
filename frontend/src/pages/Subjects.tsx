@@ -329,8 +329,15 @@ export default function Subjects() {
                 <div
                   key={subject.id}
                   className="subject-card"
+                  role="button"
+                  tabIndex={0}
+                  aria-label={`Open subject: ${subject.name}`}
                   style={{ "--accent": subject.color } as React.CSSProperties}
                   onClick={() => setActiveSubject(subject)}
+                  onKeyDown={e => {
+                    if (e.target !== e.currentTarget) return;
+                    if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setActiveSubject(subject); }
+                  }}
                 >
                   <div className="subject-card-top">
                     <span className="subject-card-icon">{subject.icon}</span>

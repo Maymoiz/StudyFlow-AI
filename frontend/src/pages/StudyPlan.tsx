@@ -304,6 +304,7 @@ Create a complete ${days}-day study plan with ${hoursPerDay} hours of study per 
                 {activePlan.days.map((d, i) => (
                   <button
                     key={i}
+                    aria-pressed={activeDay === i}
                     className={`sp-day-btn ${activeDay === i ? "active" : ""}`}
                     onClick={() => setActiveDay(i)}
                   >
@@ -389,7 +390,18 @@ Create a complete ${days}-day study plan with ${hoursPerDay} hours of study per 
           ) : (
             <div className="sp-plans-grid">
               {plans.map(plan => (
-                <div key={plan.id} className="sp-plan-card" onClick={() => { setActivePlan(plan); setActiveDay(0); }}>
+                <div
+                  key={plan.id}
+                  className="sp-plan-card"
+                  role="button"
+                  tabIndex={0}
+                  aria-label={`Open plan: ${plan.title}`}
+                  onClick={() => { setActivePlan(plan); setActiveDay(0); }}
+                  onKeyDown={e => {
+                    if (e.target !== e.currentTarget) return;
+                    if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setActivePlan(plan); setActiveDay(0); }
+                  }}
+                >
                   <div className="sp-plan-card-top">
                     <span className="sp-plan-badge">{(plan as any).subject || "Study"}</span>
                     <button className="sp-plan-delete" aria-label="Delete plan" onClick={e => { e.stopPropagation(); deletePlan(plan.id!); }}>✕</button>
