@@ -69,3 +69,4 @@ node_modules/
 .dataconnect
 supabase/.temp/
 frontend/supabase/.temp/
+supabase/.temp/
