@@ -8,8 +8,9 @@
 // RTF  → light control-word stripping.
 // else → treated as plain text (txt, md, csv, json).
 
+import { strFromU8, unzipSync } from "npm:fflate@0.8.2"; // @ts-ignore: Supabase Edge Functions resolve npm: imports through Deno
+// @ts-ignore: Supabase Edge Functions resolve npm: imports through Deno.
 import { extractText, getDocumentProxy } from "npm:unpdf@0.12.1";
-import { strFromU8, unzipSync } from "npm:fflate@0.8.2";
 
 /** Hard cap on how much extracted text we keep in memory per file. */
 export const MAX_EXTRACT_CHARS = 150_000;
