@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>StudyFlow AI: notes that quiz you back</title>
+<meta name="description" content="Turn your notes and PDFs into flashcards, quizzes and a study plan. Spaced repetition, an AI tutor and a focus timer. Free while in beta.">
+<meta property="og:title" content="StudyFlow AI: notes that quiz you back">
+<meta property="og:description" content="Flashcards with spaced repetition, quizzes that explain every answer, and an AI tutor. Free while in beta.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%2315172b'/><rect x='18' y='26' width='64' height='48' rx='6' fill='%23f6f1e3'/><rect x='18' y='36' width='64' height='5' fill='%23f4c95d'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:wght@700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+ <a class="brand" href="/">StudyFlow AI</a>
+ <nav aria-label="Main"><a href="#features">Features</a><a href="#pricing">Pricing</a><a href="#feedback">Feedback</a><a class="btn" href="https://moisha-studyflow-ai-7ec1f.web.app/">Open the app</a></nav>
+</header>
+
+<main>
+<section class="hero">
+ <div>
+  <h1>Study notes that quiz you back.</h1>
+  <p class="lede">Write notes or upload your PDFs and documents. StudyFlow AI turns them into flashcards, quizzes and a study plan, and an AI tutor explains the parts you're stuck on.</p>
+  <div class="actions"><a class="btn" href="https://moisha-studyflow-ai-7ec1f.web.app/">Sign up free</a><a class="btn ghost" href="#features">See what's inside</a></div>
+ </div>
+ <div class="deck" aria-label="Flashcard demo">
+  <div class="index-card">
+   <p class="q">What does the SM-2 algorithm decide for each flashcard?</p>
+   <p class="a" id="ans" hidden>How many days to wait before you see the card again, based on how easily you recalled it.</p>
+  </div>
+  <div class="row">
+   <button class="btn" id="show" type="button">Show answer</button>
+   <div class="rate" id="rate" hidden>
+    <button class="btn ghost" type="button" data-d="1 day">Again</button>
+    <button class="btn ghost" type="button" data-d="6 days">Good</button>
+    <button class="btn ghost" type="button" data-d="10 days">Easy</button>
+   </div>
+   <p id="next" aria-live="polite"></p>
+  </div>
+  <small>Demo card. Sign up to review your own.</small>
+ </div>
+</section>
+
+<section class="block" id="features">
+ <h2>What you get</h2>
+ <dl class="features">
+  <div><dt>Notes that sync</dt><dd>Organise notes by subject, add tags, pin the important ones. They're saved to your account and available on any device.</dd></div>
+  <div><dt>Flashcards with spaced repetition</dt><dd>Cards come back right before you'd forget them, using the SM-2 schedule. Rate each card and the app sets the next review date.</dd></div>
+  <div><dt>Quizzes that explain every answer</dt><dd>Each question is graded on its own, and you're told why the right answer is right, not just which one it was.</dd></div>
+  <div><dt>Upload PDFs and documents</dt><dd>Add a PDF or Word file and study from it instead of retyping it.</dd></div>
+  <div><dt>AI tutor</dt><dd>Ask a question in plain language and get a step-by-step explanation.</dd></div>
+  <div><dt>Study plans</dt><dd>Tell it your subjects and how much time you have. It builds a plan you can follow.</dd></div>
+  <div><dt>Focus timer and progress</dt><dd>A Pomodoro timer floats over every page. Sessions earn XP, and you can track levels, streaks and achievements.</dd></div>
+ </dl>
+</section>
+
+<section class="block" id="pricing">
+ <h2>Pricing</h2>
+ <div class="pricing">
+  <strong>Free while in beta</strong>
+  <p>Every feature is free and you don't need a card to sign up. If we add paid plans later, we'll tell you before anything changes.</p>
+  <a class="btn" href="https://moisha-studyflow-ai-7ec1f.web.app/">Create a free account</a>
+ </div>
+</section>
+
+<section class="block" id="feedback">
+ <h2>Found a bug or have an idea?</h2>
+ <p>StudyFlow is still being built, and your reports shape what comes next. Tell us what broke, what confused you, or what you'd like to see.</p>
+ <a class="btn" href="mailto:moishamayndlovu@gmail.com?subject=StudyFlow%20AI%20feedback">Email feedback</a>
+</section>
+</main>
+
+<footer><span>&copy; 2026 StudyFlow AI</span><span><a href="privacy.html">Privacy Policy</a> &nbsp; <a href="terms.html">Terms of Use</a></span></footer>
+</div>
+<script>
+var s=document.getElementById('show'),r=document.getElementById('rate'),a=document.getElementById('ans'),n=document.getElementById('next');
+s.onclick=function(){a.hidden=false;s.hidden=true;r.hidden=false;n.textContent=''};
+r.onclick=function(e){var d=e.target.dataset&&e.target.dataset.d;if(!d)return;r.hidden=true;n.innerHTML='Next review in '+d+'. <button class="btn ghost" id="again" type="button">Try again</button>';document.getElementById('again').onclick=function(){a.hidden=true;s.hidden=false;n.textContent=''}};
+</script>
+</body>
+</html>
