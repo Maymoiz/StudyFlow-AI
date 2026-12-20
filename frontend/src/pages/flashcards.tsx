@@ -1,13 +1,14 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useAuth } from "../context/AuthContext";
 import { useGamification } from "../hooks/useGamification";
-import { collection, addDoc, getDocs, deleteDoc, doc, query, where, serverTimestamp, updateDoc } from "firebase/firestore";
+import { collection, getDocs, deleteDoc, doc, query, where, serverTimestamp, updateDoc, writeBatch } from "firebase/firestore";
 import { db } from "../firebase";
 import { API } from "../config";
 import "../styles/flashcards.css";
 import { authorizedFetch } from "../lib/authorizedFetch";
-
-
+import { localDate } from "../lib/dates";
+import { useToast } from "../context/ToastContext";
+import { useLocation, useNavigate } from "react-router-dom";
 interface Flashcard {
   id: string;
   front: string;
@@ -47,13 +48,17 @@ function calculateNextReview(card: Flashcard, quality: 0 | 1 | 2 | 3) {
     repetitions += 1;
   }
 
-  const nextReview = new Date(Date.now() + interval * 86400000).toISOString().slice(0, 10);
+  const nextReview = localDate(new Date(Date.now() + interval * 86400000));
   return { interval, easeFactor, repetitions, nextReview };
 }
 
 export default function Flashcards() {
+    const toast = useToast();
+  const answeringRef = useRef(false);
   const { user } = useAuth();
   const { awardXP } = useGamification();
+  const location = useLocation();
+  const navigate = useNavigate();
 
   const [cards, setCards] = useState<Flashcard[]>([]);
   const [decks, setDecks] = useState<Deck[]>([]);
@@ -74,9 +79,23 @@ export default function Flashcards() {
   const [genCount, setGenCount] = useState(20);
   const [genFile, setGenFile] = useState<File | null>(null);
   const [genError, setGenError] = useState("");
+  const [genSource, setGenSource] = useState("");
 
   useEffect(() => { if (user) fetchCards(); }, [user]);
 
+  
+  // Arrived from the Dashboard's "Make flashcards" button: open the generate form prefilled
+  useEffect(() => {
+    const st = location.state as { topic?: string; content?: string } | null;
+    const topic = st?.topic;
+    if (!topic) return;
+    setGenSource((st?.content ?? "").slice(0, 3000));
+    setGenTopic(topic.slice(0, 200));
+    setGenDeck(topic.slice(0, 40));
+    setView("generate");
+    // Clear the state so a page refresh doesn't reopen the form
+    navigate(location.pathname, { replace: true, state: null });
+  }, [location.state, location.pathname, navigate]);
   const fetchCards = async () => {
     if (!user) return;
     setLoading(true);
@@ -87,7 +106,7 @@ export default function Flashcards() {
       setCards(data);
 
       // Build decks
-      const today = new Date().toISOString().slice(0, 10);
+      const today = localDate();
       const deckMap: Record<string, Deck> = {};
       data.forEach(card => {
         if (!deckMap[card.deck]) {
@@ -111,7 +130,7 @@ export default function Flashcards() {
 
     try {
       const formData = new FormData();
-      formData.append("query", `Generate exactly ${genCount} flashcards about: ${genTopic}. 
+      formData.append("query", `Generate exactly ${genCount} flashcards about: ${genTopic}.${genSource ? `\n\nBase the cards only on this material:\n${genSource}` : ""} 
 
 Return ONLY a JSON array with no other text, no markdown, no explanation. Format:
 [{"front": "Question here?", "back": "Answer here"}, ...]
@@ -122,9 +141,10 @@ Make the questions clear and the answers concise (1-3 sentences max). Cover diff
 
       const res = await authorizedFetch(API.search, { method: "POST", body: formData });
       const data = await res.json();
+      if (data.error) { setGenError(data.error); return; }
 
       // Parse the JSON from the AI response
-      let parsed: { front: string; back: string }[] = [];
+      let parsed: unknown[] = [];
       try {
         const text = (data.answer || "").trim();
         // Try direct parse first (json_object mode may wrap in {cards: [...]} or return array directly)
@@ -146,15 +166,32 @@ Make the questions clear and the answers concise (1-3 sentences max). Cover diff
         return;
       }
 
-      if (parsed.length === 0) {
-        setGenError("No flashcards generated. Try a more specific topic.");
+      // Keep only well-formed, non-duplicate cards (and no more than requested)
+      const seen = new Set<string>();
+      const validCards: { front: string; back: string }[] = [];
+      for (const item of parsed) {
+        const c = item as { front?: unknown; back?: unknown } | null;
+        if (!c || typeof c.front !== "string" || typeof c.back !== "string") continue;
+        const front = c.front.trim().slice(0, 300);
+        const back = c.back.trim().slice(0, 600);
+        if (!front || !back) continue;
+        const key = front.toLowerCase();
+        if (seen.has(key)) continue;
+        seen.add(key);
+        validCards.push({ front, back });
+        if (validCards.length >= genCount) break;
+      }
+
+      if (validCards.length === 0) {
+        setGenError("No usable flashcards were generated. Try a more specific topic.");
         return;
       }
 
-      // Save to Firestore
-      const today = new Date().toISOString().slice(0, 10);
-      const batch = parsed.map(card =>
-        addDoc(collection(db, "flashcards"), {
+      // Save everything in ONE atomic batch: every card is saved, or none
+      const today = localDate();
+      const batch = writeBatch(db);
+      for (const card of validCards) {
+        batch.set(doc(collection(db, "flashcards")), {
           userId: user.uid,
           front: card.front,
           back: card.back,
@@ -165,14 +202,18 @@ Make the questions clear and the answers concise (1-3 sentences max). Cover diff
           easeFactor: 2.5,
           repetitions: 0,
           createdAt: serverTimestamp(),
-        })
-      );
-      await Promise.all(batch);
-      await awardXP("search");
+        });
+      }
+      await batch.commit();
+
+      if (validCards.length < genCount) {
+        toast.info(`Saved ${validCards.length} of ${genCount} cards. The AI returned fewer usable ones.`);
+      }
+      void awardXP("search").catch(console.error);
       await fetchCards();
       setView("decks");
-      setGenTopic(""); setGenDeck(""); setGenFile(null);
-    } catch (e) {
+      setGenTopic(""); setGenDeck(""); setGenFile(null); setGenSource("");
+    } catch {
       setGenError("Something went wrong. Please try again.");
     } finally {
       setGenerating(false);
@@ -180,7 +221,7 @@ Make the questions clear and the answers concise (1-3 sentences max). Cover diff
   };
 
   const startStudy = (deckName: string) => {
-    const today = new Date().toISOString().slice(0, 10);
+    const today = localDate();
     const dueCards = cards.filter(c =>
       c.deck === deckName && (!c.nextReview || c.nextReview <= today)
     );
@@ -198,28 +239,39 @@ Make the questions clear and the answers concise (1-3 sentences max). Cover diff
     setView("study");
   };
 
-  const handleAnswer = async (quality: 0 | 1 | 2 | 3) => {
-    const card = studyCards[studyIndex];
-    const updates = calculateNextReview(card, quality);
-
+    const handleAnswer = async (quality: 0 | 1 | 2 | 3) => {
+    if (answeringRef.current) return;
+    answeringRef.current = true;
     try {
-      await updateDoc(doc(db, "flashcards", card.id), updates);
-    } catch (e) { console.error("Update card error:", e); }
+      const card = studyCards[studyIndex];
+      const updates = calculateNextReview(card, quality);
 
-    if (studyIndex + 1 >= studyCards.length) {
-      setStudyComplete(true);
-    } else {
-      setStudyIndex(i => i + 1);
-      setFlipped(false);
+      try {
+        await updateDoc(doc(db, "flashcards", card.id), updates);
+      } catch (e) { console.error("Update card error:", e); }
+
+      if (studyIndex + 1 >= studyCards.length) {
+        setStudyComplete(true);
+      } else {
+        setStudyIndex(i => i + 1);
+        setFlipped(false);
+      }
+    } finally {
+      answeringRef.current = false;
     }
   };
 
-  const deleteDeck = async (deckName: string) => {
-    const deckCards = cards.filter(c => c.deck === deckName);
-    await Promise.all(deckCards.map(c => deleteDoc(doc(db, "flashcards", c.id))));
-    await fetchCards();
+    const deleteDeck = async (deckName: string) => {
+    if (!window.confirm(`Delete the deck "${deckName}" and all its cards? This can't be undone.`)) return;
+    try {
+      const deckCards = cards.filter(c => c.deck === deckName);
+      await Promise.all(deckCards.map(c => deleteDoc(doc(db, "flashcards", c.id))));
+      await fetchCards();
+    } catch (e) {
+      console.error("Delete deck error:", e);
+      toast.error("Couldn't delete the deck. Please try again.");
+    }
   };
-
   const currentCard = studyCards[studyIndex];
   const totalDue = decks.reduce((sum, d) => sum + d.dueCount, 0);
 
@@ -284,6 +336,7 @@ Make the questions clear and the answers concise (1-3 sentences max). Cover diff
           <p className="fc-generate-sub">Enter a topic or upload a PDF and AI will create flashcards for you.</p>
 
           {genError && <p className="fc-error">⚠️ {genError}</p>}
+          {genSource && <p className="fc-generate-sub">Cards will be based on the summary and key notes from your document.</p>}
 
           <div className="fc-form">
             <div className="fc-field">
@@ -292,7 +345,7 @@ Make the questions clear and the answers concise (1-3 sentences max). Cover diff
                 className="fc-input"
                 placeholder="e.g. Photosynthesis, World War II, Newton's Laws…"
                 value={genTopic}
-                onChange={e => setGenTopic(e.target.value)}
+                onChange={e => { setGenTopic(e.target.value); setGenSource(""); }}
                 autoFocus
               />
             </div>

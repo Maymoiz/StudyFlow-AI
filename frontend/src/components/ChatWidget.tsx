@@ -2,7 +2,7 @@ import { useState, useRef, useEffect } from "react";
 import { useAuth } from "../context/AuthContext";
 import { useLocation } from "react-router-dom";
 import { useChatWidget } from "../context/ChatWidgetContext";
-import MarkdownRenderer from "./MarkdownRenderer";
+import MarkdownRenderer from "./LazyMarkdown";
 import { API } from "../config";
 import "../styles/chatwidget.css";
 import { authorizedFetch } from "../lib/authorizedFetch";
@@ -30,10 +30,41 @@ export default function ChatWidget() {
   const [loading, setLoading] = useState(false);
   const [file, setFile] = useState<File | null>(null);
   const bottomRef = useRef<HTMLDivElement>(null);
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const abortRef = useRef<AbortController | null>(null);
+  const [failedSend, setFailedSend] = useState<{ text: string; file: File | null } | null>(null);
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages, loading, isOpen]);
+
+  // Focus the input when the panel opens
+  useEffect(() => {
+    if (isOpen) textareaRef.current?.focus();
+  }, [isOpen]);
+
+  // Esc closes the panel
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") close();
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [isOpen, close]);
+
+  // Auto-grow the textarea with its content (max height is set in CSS)
+  useEffect(() => {
+    const el = textareaRef.current;
+    if (!el) return;
+    el.style.height = "auto";
+    el.style.height = `${el.scrollHeight}px`;
+  }, [input, isOpen]);
+
+  // Cancel any in-flight request if the widget unmounts
+  useEffect(() => {
+    return () => abortRef.current?.abort();
+  }, []);
 
   const logSearch = (query: string) => {
     if (!user) return;
@@ -47,6 +78,7 @@ export default function ChatWidget() {
     const trimmed = text.trim();
     if (!trimmed && !attachedFile) return;
 
+    setFailedSend(null);
     const userMsg: Message = {
       role: "user",
       content: trimmed + (attachedFile ? ` [File: ${attachedFile.name}]` : ""),
@@ -54,6 +86,9 @@ export default function ChatWidget() {
     };
     setMessages(prev => [...prev, userMsg]);
     setLoading(true);
+
+    const controller = new AbortController();
+    abortRef.current = controller;
 
     try {
       const formData = new FormData();
@@ -65,8 +100,16 @@ export default function ChatWidget() {
       const recentHistory = messages.slice(-6).map(m => ({ role: m.role, content: m.content }));
       formData.append("history", JSON.stringify(recentHistory));
 
-      const res = await authorizedFetch(API.search, { method: "POST", body: formData });
+      const res = await authorizedFetch(API.search, {
+        method: "POST",
+        body: formData,
+        signal: controller.signal,
+      });
       const data = await res.json();
+
+      // Cleared or cancelled while waiting: drop the reply.
+      // Returning true means "nothing to restore" to handleSend.
+      if (controller.signal.aborted) return true;
 
       let content = "Sorry, I couldn't generate a response.";
       if (data.explanation) {
@@ -81,15 +124,24 @@ export default function ChatWidget() {
       }
 
       setMessages(prev => [...prev, { role: "assistant", content, timestamp: new Date().toISOString() }]);
-      logSearch(trimmed);
+      try { logSearch(trimmed); } catch { /* search history is optional */ }
+      if (!data.explanation) setFailedSend({ text: trimmed, file: attachedFile });
+      return !!data.explanation;
     } catch {
+      if (controller.signal.aborted) return true; // cancelled on purpose, no error message
       setMessages(prev => [...prev, {
         role: "assistant",
         content: "⚠️ Connection error — please try again.",
         timestamp: new Date().toISOString(),
       }]);
+      setFailedSend({ text: trimmed, file: attachedFile });
+      return false;
     } finally {
-      setLoading(false);
+      // Only the latest request may switch the spinner off
+      if (abortRef.current === controller) {
+        abortRef.current = null;
+        setLoading(false);
+      }
     }
   };
 
@@ -108,13 +160,26 @@ export default function ChatWidget() {
   if (location.pathname === "/login" || location.pathname === "/signup") return null;
   if (!user) return null;
 
-  const handleSend = () => {
+  const handleSend = async () => {
     const trimmed = input.trim();
     if (!trimmed && !file) return;
-    setInput("");
+    if (loading) return;
     const toSend = file;
+    setInput("");
     setFile(null);
-    sendMessage(trimmed, toSend);
+    const ok = await sendMessage(trimmed, toSend);
+    if (!ok) {
+      setInput(prev => prev || trimmed);
+      setFile(prev => prev || toSend);
+    }
+  };
+
+  const handleRetry = async () => {
+    if (!failedSend || loading) return;
+    const { text, file: retryFile } = failedSend;
+    // Drop the failed attempt (your message and the error reply) so it isn't duplicated
+    setMessages(prev => prev.slice(0, -2));
+    await sendMessage(text, retryFile);
   };
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
@@ -128,13 +193,15 @@ export default function ChatWidget() {
         className={`chatw-launcher ${isOpen ? "chatw-launcher--open" : ""}`}
         onClick={toggle}
         title="AI Tutor"
+        aria-label={isOpen ? "Close AI Tutor" : "Open AI Tutor"}
+        aria-expanded={isOpen}
       >
         {isOpen ? "✕" : "🎓"}
       </button>
 
       {/* Chat panel */}
       {isOpen && (
-        <div className="chatw-panel">
+        <div className="chatw-panel" role="dialog" aria-label="AI Tutor">
           <div className="chatw-header">
             <div className="chatw-header-text">
               <strong>AI Tutor</strong>
@@ -142,9 +209,21 @@ export default function ChatWidget() {
             </div>
             <div className="chatw-header-actions">
               {messages.length > 0 && (
-                <button className="chatw-clear-btn" onClick={() => setMessages([])}>Clear</button>
+                <button
+                  className="chatw-clear-btn"
+                  onClick={() => {
+                    abortRef.current?.abort();
+                    abortRef.current = null;
+                    setLoading(false);
+                    setFailedSend(null);
+                    setMessages([]);
+                  }}
+                  aria-label="Clear conversation"
+                >
+                  Clear
+                </button>
               )}
-              <button className="chatw-close-btn" onClick={close}>✕</button>
+              <button className="chatw-close-btn" onClick={close} aria-label="Close AI Tutor">✕</button>
             </div>
           </div>
 
@@ -177,6 +256,11 @@ export default function ChatWidget() {
                     </div>
                   </div>
                 ))}
+                {failedSend && !loading && (
+                  <button className="chatw-retry-btn" onClick={handleRetry}>
+                    ↻ Retry
+                  </button>
+                )}
                 {loading && (
                   <div className="chatw-msg chatw-msg--assistant">
                     <span className="chatw-msg-avatar">🤖</span>
@@ -194,15 +278,17 @@ export default function ChatWidget() {
             {file && (
               <div className="chatw-file-chip">
                 📄 {file.name}
-                <button onClick={() => setFile(null)}>✕</button>
+                <button onClick={() => setFile(null)} aria-label="Remove attached file">✕</button>
               </div>
             )}
             <div className="chatw-input-row">
-              <label className="chatw-attach-btn" title="Attach a file">
+              <label className="chatw-attach-btn" title="Attach a file" aria-label="Attach a file">
                 📎
                 <input type="file" hidden onChange={e => e.target.files?.[0] && setFile(e.target.files[0])} />
               </label>
               <textarea
+                ref={textareaRef}
+                aria-label="Message"
                 className="chatw-textarea"
                 placeholder="Ask anything…"
                 value={input}
@@ -212,6 +298,7 @@ export default function ChatWidget() {
               />
               <button
                 className="chatw-send-btn"
+                aria-label="Send message"
                 onClick={handleSend}
                 disabled={loading || (!input.trim() && !file)}
               >

@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { useAuth } from "../context/AuthContext";
 import { updateProfile } from "firebase/auth";
 import { auth } from "../firebase";
-import { collection, query, where, getDocs } from "firebase/firestore";
+import { collection, query, where, getCountFromServer } from "firebase/firestore";
 import { db } from "../firebase";
 import "../styles/profile.css";
 
@@ -23,25 +23,41 @@ export default function Profile() {
   const [saveMsg, setSaveMsg] = useState("");
   const [imgError, setImgError] = useState(false);
 
-  useEffect(() => {
+    useEffect(() => {
     if (!user) return;
+    let cancelled = false;
 
-    // Fetch subject count from Firestore
-    const fetchSubjects = async () => {
-      const q = query(collection(db, "subjects"), where("userId", "==", user.uid));
-      const snap = await getDocs(q);
-      setSubjectCount(snap.size);
+    const countDocs = async (collectionName: string) => {
+      const q = query(collection(db, collectionName), where("userId", "==", user.uid));
+      const snap = await getCountFromServer(q);
+      return snap.data().count;
     };
 
-    // Fetch note count from localStorage
-    const notes = JSON.parse(localStorage.getItem(`studyflow_notes_${user.uid}`) || "[]");
-    setNoteCount(notes.length);
+    const loadCounts = async () => {
+      try {
+        const [subjects, notes] = await Promise.all([
+          countDocs("subjects"),
+          countDocs("notes"),
+        ]);
+        if (!cancelled) {
+          setSubjectCount(subjects);
+          setNoteCount(notes);
+        }
+      } catch (e) {
+        console.error("Profile counts error:", e);
+      }
+    };
 
-    // Fetch search count from localStorage
-    const searches = JSON.parse(localStorage.getItem(`studyflow_searches_${user.uid}`) || "[]");
-    setSearchCount(searches.length);
+    // AI sessions are still stored on this device only
+    try {
+      const searches = JSON.parse(localStorage.getItem(`studyflow_searches_${user.uid}`) || "[]");
+      setSearchCount(Array.isArray(searches) ? searches.length : 0);
+    } catch {
+      setSearchCount(0);
+    }
 
-    fetchSubjects();
+    loadCounts();
+    return () => { cancelled = true; };
   }, [user]);
 
   const handleSaveName = async () => {

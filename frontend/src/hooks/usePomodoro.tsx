@@ -38,7 +38,7 @@ export function PomodoroProvider({ children }: { children: React.ReactNode }) {
   const [isRunning, setIsRunning] = useState(false);
   const [sessionsCompleted, setSessionsCompleted] = useState(0);
   const [label, setLabel] = useState("");
-  const intervalRef = useRef<number | null>(null);
+  const endAtRef = useRef<number | null>(null);
   const audioRef = useRef<AudioContext | null>(null);
 
   const playChime = () => {
@@ -93,22 +93,24 @@ export function PomodoroProvider({ children }: { children: React.ReactNode }) {
     }
   }, [mode, sessionsCompleted, durations, switchMode, logSession]);
 
-  useEffect(() => {
-    if (isRunning) {
-      intervalRef.current = window.setInterval(() => {
-        setSecondsLeft(s => {
-          if (s <= 1) {
-            handleComplete();
-            return 0;
-          }
-          return s - 1;
-        });
-      }, 1000);
-    }
-    return () => { if (intervalRef.current) clearInterval(intervalRef.current); };
+    useEffect(() => {
+    if (!isRunning) return;
+    const id = window.setInterval(() => {
+      if (endAtRef.current === null) return;
+      const left = Math.max(0, Math.round((endAtRef.current - Date.now()) / 1000));
+      setSecondsLeft(left);
+      if (left === 0) {
+        endAtRef.current = null;
+        handleComplete();
+      }
+    }, 500);
+    return () => clearInterval(id);
   }, [isRunning, handleComplete]);
 
-  const toggle = () => setIsRunning(r => !r);
+    const toggle = () => {
+    if (!isRunning) endAtRef.current = Date.now() + secondsLeft * 1000;
+    setIsRunning(r => !r);
+  };
 
   const reset = () => {
     setIsRunning(false);
